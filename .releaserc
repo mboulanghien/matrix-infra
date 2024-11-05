@@ -1,0 +1,43 @@
+{
+    "branches": [
+        "main"
+    ],
+    "tagFormat": "v${version}",
+    "repositoryUrl": "https://gitlab.com/matrix7742243/matrix-infra",
+    "plugins": [
+        [
+            "@semantic-release/commit-analyzer",
+            {
+                "preset": "conventionalcommits"
+            }
+        ],
+        [
+            "@semantic-release/release-notes-generator",
+            {
+                "preset": "conventionalcommits"
+            }
+        ],
+        [
+            "@semantic-release/changelog",
+            {
+                "changelogFile": "CHANGELOG.md",
+                "changelogTitle": "# Changelog\n\n📣 Description de la nouvelle version :"
+            }
+        ],
+        [
+            "@semantic-release/git",
+            {
+                "assets": [
+                    "CHANGELOG.md"
+                ],
+                "message": "chore(release): next release ${nextRelease.version} \n\nauto-généré par semantic-release"
+            }
+        ],
+        [
+            "@semantic-release/gitlab",
+            {
+                "gitlabUrl": "https://gitlab.com"
+            }
+        ]
+    ]
+}
