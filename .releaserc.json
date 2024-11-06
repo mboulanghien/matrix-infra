@@ -1,6 +1,11 @@
 {
-    "branches": [
-        "main"
+  "branches": [
+        { "name": "prod"
+        },
+        { "name": "staging", "prerelease": "beta"
+        },
+        { "name": "main", "channel": "main", "prerelease": false
+        }
     ],
     "tagFormat": "v${version}",
     "repositoryUrl": "https://gitlab.com/matrix7742243/matrix-infra",
