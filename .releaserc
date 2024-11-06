@@ -8,13 +8,74 @@
         [
             "@semantic-release/commit-analyzer",
             {
-                "preset": "conventionalcommits"
+                "preset": "conventionalcommits",
+                "releaseRules": [
+                    {
+                        "type": "fix",
+                        "release": "patch"
+                    },
+                    {
+                        "type": "perf",
+                        "release": "patch"
+                    },
+                    {
+                        "type": "feat",
+                        "release": "minor"
+                    },
+                    {
+                        "type": "BREAKING CHANGE",
+                        "release": "major"
+                    }
+                ]
             }
         ],
         [
             "@semantic-release/release-notes-generator",
             {
-                "preset": "conventionalcommits"
+                "linkCompare": true,
+                "linkReferences": true,
+                "preset": "conventionalcommits",
+                "writerOpts": {
+                    "groupBy": "type",
+                    "commitGroupsSort": "title",
+                    "commitsSort": "header"
+                },
+                "presetConfig": {
+                    "types": [
+                        {
+                            "type": "breaking",
+                            "section": "🧨 Breaking changes!"
+                        },
+                        {
+                            "type": "feat",
+                            "section": "🚀 Features"
+                        },
+                        {
+                            "type": "fix",
+                            "section": "🛠 Fixes"
+                        },
+                        {
+                            "type": "refactor",
+                            "section": "💀 Refactor",
+                            "hidden": true
+                        },
+                        {
+                            "type": "ci",
+                            "section": "🦊 CI/CD",
+                            "hidden": false
+                        },
+                        {
+                            "type": "perf",
+                            "section": "⏩ Performance",
+                            "hidden": false
+                        },
+                        {
+                            "type": "test",
+                            "section": "🧪 Tests",
+                            "hidden": false
+                        }
+                    ]
+                }
             }
         ],
         [
@@ -37,6 +98,12 @@
             "@semantic-release/gitlab",
             {
                 "gitlabUrl": "https://gitlab.com"
+            }
+        ],
+        [
+            "@semantic-release/exec",
+            {
+                "prepareCmd": "npm version ${nextRelease.version} --no-git-tag-version"
             }
         ]
     ]
