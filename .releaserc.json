@@ -1,0 +1,115 @@
+{
+  "branches": [
+        { "name": "prod"
+        },
+        { "name": "staging", "prerelease": "beta"
+        },
+        { "name": "main", "channel": "main", "prerelease": false
+        }
+    ],
+    "tagFormat": "v${version}",
+    "repositoryUrl": "https://gitlab.com/matrix7742243/matrix-infra",
+    "plugins": [
+        [
+            "@semantic-release/commit-analyzer",
+            {
+                "preset": "conventionalcommits",
+                "releaseRules": [
+                    {
+                        "type": "fix",
+                        "release": "patch"
+                    },
+                    {
+                        "type": "perf",
+                        "release": "patch"
+                    },
+                    {
+                        "type": "feat",
+                        "release": "minor"
+                    },
+                    {
+                        "type": "BREAKING CHANGE",
+                        "release": "major"
+                    }
+                ]
+            }
+        ],
+        [
+            "@semantic-release/release-notes-generator",
+            {
+                "linkCompare": true,
+                "linkReferences": true,
+                "preset": "conventionalcommits",
+                "writerOpts": {
+                    "groupBy": "type",
+                    "commitGroupsSort": "title",
+                    "commitsSort": "header"
+                },
+                "presetConfig": {
+                    "types": [
+                        {
+                            "type": "breaking",
+                            "section": "🧨 Breaking changes!"
+                        },
+                        {
+                            "type": "feat",
+                            "section": "🚀 Features"
+                        },
+                        {
+                            "type": "fix",
+                            "section": "🛠 Fixes"
+                        },
+                        {
+                            "type": "refactor",
+                            "section": "💀 Refactor",
+                            "hidden": true
+                        },
+                        {
+                            "type": "ci",
+                            "section": "🦊 CI/CD",
+                            "hidden": false
+                        },
+                        {
+                            "type": "perf",
+                            "section": "⏩ Performance",
+                            "hidden": false
+                        },
+                        {
+                            "type": "test",
+                            "section": "🧪 Tests",
+                            "hidden": false
+                        }
+                    ]
+                }
+            }
+        ],
+        [
+            "@semantic-release/changelog",
+            {
+                "changelogFile": "CHANGELOG.md",
+                "changelogTitle": "# Changelog\n\n📣 Description de la nouvelle version :"
+            }
+        ],
+        [
+            "@semantic-release/git",
+            {
+                "assets": [
+                    "CHANGELOG.md"
+                ],
+                "message": "chore(release): next release ${nextRelease.version} \n\nauto-généré par semantic-release"
+            }
+        ],
+        [
+            "@semantic-release/gitlab",
+            {
+                "gitlabUrl": "https://gitlab.com"
+            }
+        ],
+        [
+            "@semantic-release/exec",
+            {
+                "prepareCmd": "npm version ${nextRelease.version} --no-git-tag-version"
+            }
+        ]
+    ]
+}
