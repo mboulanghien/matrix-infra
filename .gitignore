@@ -6,8 +6,11 @@ dist
 # IDE
 .vscode/
 
-# Local .terraform directories
+# Local .terraform & terragrunt directories
 **/.terraform/*
+**/.terraform*
+**/.terragrunt/*
+**/.terragrunt*
 
 # .tfstate files
 *.tfstate
