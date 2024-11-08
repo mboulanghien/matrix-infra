@@ -11,7 +11,7 @@ resource "random_password" "generated_password" {
 }
 
 # --- Secret Manager ---
-resource "aws_secretsmanager_secret" "this" {
+resource "aws_secretsmanager_secret" "main" {
   description             = var.description
   name                    = "${var.env}-${var.name}"
   recovery_window_in_days = var.recovery_window_in_days
@@ -23,17 +23,17 @@ resource "aws_secretsmanager_secret" "this" {
 }
 
 # --- Version ---
-resource "aws_secretsmanager_secret_version" "this" {
-  secret_id = aws_secretsmanager_secret.this.id
+resource "aws_secretsmanager_secret_version" "main" {
+  secret_id = aws_secretsmanager_secret.main.id
   secret_string = jsonencode({
     password = random_password.generated_password.result
   })
 }
 
 # --- Rotation ---
-resource "aws_secretsmanager_secret_rotation" "this" {
+resource "aws_secretsmanager_secret_rotation" "main" {
   count               = var.needrotation == true ? 1 : 0
-  secret_id           = aws_secretsmanager_secret.this.id
+  secret_id           = aws_secretsmanager_secret.main.id
   rotation_lambda_arn = aws_lambda_function.rotation_lambda.arn
 
   rotation_rules {
@@ -62,7 +62,7 @@ resource "aws_lambda_permission" "allow_secretsmanager" {
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.rotation_lambda.function_name
   principal     = "secretsmanager.amazonaws.com"
-  source_arn    = aws_secretsmanager_secret.this.arn
+  source_arn    = aws_secretsmanager_secret.main.arn
 }
 
 resource "aws_iam_role" "lambda_rotation_role" {
