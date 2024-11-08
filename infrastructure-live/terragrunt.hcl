@@ -1,7 +1,6 @@
 locals {
   remote_state_tags = {
-      "Description" = "Backend Terraform - stockage des états.",
-      "ManagedBy"   = "Terragrunt"
+      "managedBy"   = "Terragrunt"
   }
 }
 
