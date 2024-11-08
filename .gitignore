@@ -4,10 +4,13 @@ node_modules
 dist
 
 # IDE
-.vscode/
+.vscode/settings.json
 
-# Local .terraform directories
+# Local .terraform & terragrunt directories
 **/.terraform/*
+**/.terraform*
+**/.terragrunt/*
+**/.terragrunt*
 
 # .tfstate files
 *.tfstate
