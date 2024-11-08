@@ -1,11 +1,13 @@
 resource "aws_route_table" "public" {
-  vpc_id = aws_vpc.this.id
+  vpc_id = aws_vpc.main.id
   route {
     cidr_block = "0.0.0.0/0"
     gateway_id = aws_internet_gateway.igw.id
   }
   tags = {
-    Name = "${var.env}-route-table-public"
+    Name        = "${var.env}-route-table-public"
+    environment = var.env
+    managedBy   = "Terragrunt"
   }
 }
 
@@ -17,13 +19,15 @@ resource "aws_route_table_association" "public_association" {
 
 
 resource "aws_route_table" "private_eks" {
-  vpc_id = aws_vpc.this.id
+  vpc_id = aws_vpc.main.id
   route {
     cidr_block     = "0.0.0.0/0"
     nat_gateway_id = aws_nat_gateway.main[count.index].id
   }
   tags = {
-    Name = "${var.env}-route-table-private-eks"
+    Name        = "${var.env}-route-table-private-eks"
+    environment = var.env
+    managedBy   = "Terragrunt"
   }
 }
 
@@ -34,13 +38,15 @@ resource "aws_route_table_association" "private_association_eks" {
 }
 
 resource "aws_route_table" "private_db" {
-  vpc_id = aws_vpc.this.id
+  vpc_id = aws_vpc.main.id
   route {
     cidr_block     = "0.0.0.0/0"
     nat_gateway_id = aws_nat_gateway.main[count.index].id
   }
   tags = {
-    Name = "${var.env}-route-table-private-db"
+    Name        = "${var.env}-route-table-private-db"
+    environment = var.env
+    managedBy   = "Terragrunt"
   }
 }
 
