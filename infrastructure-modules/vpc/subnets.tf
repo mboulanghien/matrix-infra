@@ -1,8 +1,9 @@
 resource "aws_subnet" "public_subnet" {
-  count                   = length(var.public_subnet_cidr_blocks)
+  count                = length(var.public_subnets)
+  availability_zone_id = var.availability_zones[count.index]
+
+  cidr_block              = var.public_subnets[count.index]
   vpc_id                  = aws_vpc.main.id
-  cidr_block              = element(var.public_subnet_cidr_blocks, count.index)
-  availability_zone       = element(var.availability_zones, count.index)
   map_public_ip_on_launch = true
 
   tags = {
@@ -13,10 +14,11 @@ resource "aws_subnet" "public_subnet" {
 }
 
 resource "aws_subnet" "private_subnet_eks" {
-  count             = length(var.private_subnet_eks_cidr_blocks)
-  vpc_id            = aws_vpc.main.id
-  cidr_block        = element(var.private_subnet_eks_cidr_blocks, count.index)
-  availability_zone = element(var.availability_zones, count.index)
+  count                = length(var.private_eks_subnets)
+  availability_zone_id = var.availability_zones[count.index]
+
+  cidr_block = var.private_eks_subnets[count.index]
+  vpc_id     = aws_vpc.main.id
 
   tags = {
     Name        = "${var.env}-private-subnet-eks-${count.index + 1}"
@@ -26,10 +28,11 @@ resource "aws_subnet" "private_subnet_eks" {
 }
 
 resource "aws_subnet" "private_subnet_db" {
-  count             = length(var.private_subnet_db_cidr_blocks)
-  vpc_id            = aws_vpc.main.id
-  cidr_block        = element(var.private_subnet_db_cidr_blocks, count.index)
-  availability_zone = element(var.availability_zones, count.index)
+  count                = length(var.private_db_subnets)
+  availability_zone_id = var.availability_zones[count.index]
+
+  cidr_block = var.private_db_subnets[count.index]
+  vpc_id     = aws_vpc.main.id
 
   tags = {
     Name        = "${var.env}-private-subnet-db-${count.index + 1}"
@@ -37,4 +40,3 @@ resource "aws_subnet" "private_subnet_db" {
     managedBy   = "Terragrunt"
   }
 }
-
