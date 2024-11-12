@@ -6,6 +6,8 @@ resource "aws_vpc" "main" {
   enable_dns_hostnames = true
 
   tags = {
-    Name = "${var.env}-vpc"
+    Name        = "${var.env}-vpc"
+    environment = var.env
+    managedBy   = "Terragrunt"
   }
 }
