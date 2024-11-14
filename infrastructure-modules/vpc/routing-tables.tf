@@ -21,7 +21,7 @@ resource "aws_route_table_association" "public_association" {
 
 // Une table de routage par AZ
 resource "aws_route_table" "private" {
-  count  = length(var.availability_zones)
+  count  = length(var.availability_zones_id)
   vpc_id = aws_vpc.main.id
 
   route {

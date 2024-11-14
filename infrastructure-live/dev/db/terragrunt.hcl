@@ -1,0 +1,30 @@
+# --- Init ---
+include "root" {
+  path = find_in_parent_folders()
+}
+
+include "env" {
+  path           = find_in_parent_folders("env.hcl")
+  expose         = true
+  merge_strategy = "no_merge"
+}
+
+dependency "vpc" {
+  config_path = "../vpc"
+  mock_outputs = {
+    vpc_id="vpc-1"
+    db_subnet_ids=["private-subnet-db-1", "private-subnet-db-2"]
+  }
+}
+
+# --- Spec ---
+inputs = {
+  env           = include.env.locals.env
+  vpc_id        = dependency.vpc.outputs.vpc_id
+  db_subnet_ids = dependency.vpc.outputs.db_subnet_ids
+  db_name       = "synapse"
+}
+
+terraform {
+  source = "../../../infrastructure-modules/rds"
+}
