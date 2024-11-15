@@ -1,0 +1,10 @@
+include:
+  - 'ci/check.gitlab-ci.yml'
+
+variables:
+  TERRAFORM_IMAGE_VERSION: 1.9.8
+  TFLINT_IMAGE_VERSION: v0.54.0
+  CHECKOV_IMAGE_VERSION: 3.2.295
+
+stages:
+  - check
