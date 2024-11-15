@@ -4,6 +4,6 @@ output "vpc_id" {
 }
 
 output "db_subnet_ids" {
-  value = [for subnet in aws_subnet.private_subnet_db : subnet.id]
+  value = aws_subnet.private_subnet_db[*].id
 }
 
