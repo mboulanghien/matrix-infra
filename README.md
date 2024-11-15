@@ -3,34 +3,24 @@
 Ce projet utilise [Terragrunt](https://terragrunt.gruntwork.io/) pour gérer une infrastructure cloud sur AWS avec des modules réutilisables. sur trois environnements différents : développement, réproduction (staging) et production. Les modules Terraform sont organisés pour être réutilisables, tandis que Terragrunt centralise la configuration, les variables et les backends pour chaque environnement. Voici la structure du projet : 
 
 ```bash
+├── assets
+│   └── rotate_secret.zip
 ├── commitlint.config.js
-├── global
-│   ├── iam
-│   │   └── main.tf
-│   └── s3
-│       └── main.tf
 ├── infrastructure-live
+│   ├── backend.tf
 │   ├── dev
-│   │   ├── env.hcl
-│   │   ├── storage
-│   │   │   └── main.tf
-│   │   └── vpc
-│   │       └── terragrunt.hcl
 │   ├── production
+│   ├── provider.tf
 │   ├── staging
-│   └── terragrunt.hcl
+│   ├── terragrunt.hcl
+│   └── versions.tf
 ├── infrastructure-modules
 │   ├── eks
-│   │   └── main.tf
+│   ├── iam
 │   ├── rds
-│   │   └── main.tf
 │   ├── s3
-│   │   └── main.tf
+│   ├── secret
 │   └── vpc
-│       ├── outputs.tf
-│       ├── variables.tf
-│       ├── versions.tf
-│       └── vpc.tf
 ├── package.json
 ├── package-lock.json
 └── README.md
@@ -125,6 +115,7 @@ npm run release:dry-run
 - Terragrunt
 
 ```bash
+terragrunt validate # Validation de la configuration
 terragrunt init # Initialiser (une seule fois par répertoire)
 terragrunt plan # Vérifier que les ressources à créer par Terraform correspondent aux attentes
 terragrunt apply # Appliquer la configuration souhaitée
@@ -132,4 +123,54 @@ terragrunt run-all <command> # Appliquer une commande Terraform sur plusieurs co
 terragrunt run-all destroy # Détruire toutes les ressources appliquées dans les dossiers sous le répertoire d'exécution 
 ```
 
-## Modules
+## Remote state
+
+Terragrunt gère [l'état de l'infrastructure Terraform](https://developer.hashicorp.com/terraform/language/state) en utilisant un backend S3 combiné à un verrouillage (locking) DynamoDB. Ce mécanisme permet à plusieurs utilisateurs ou processus d'accéder à la même infrastructure de manière sécurisée et d'éviter les modifications simultanées.
+
+Afin d'éviter de devoir réécrire la même configuration de ce backend dans chaque fichier `terragrunt.hcl` de notre dossier `infrastructure-live`, Terragrunt propose de définir l'intrégralité de la configuration relative au backend dans un fichier racine `terragrunt.hcl`. De cette façon, Terragrunt se charge, entre autres, de la création des ressources nécessaires (S3, DynamoDB) grâce au bloc `remote_state`. Se référer à la [documentation officielle](https://terragrunt.gruntwork.io/docs/features/keep-your-remote-state-configuration-dry/) pour plus d'infos sur la totalité des fonctionnalités apportées par Terragrunt sur la gestion de l'état distant.
+
+## Modules Terraform
+
+### VPC
+
+Le module `vpc` se propose d'approvisionner : 
+- Un VPC
+- Des sous-réseaux répartis sur deux zones de disponibilités (AZ) :
+    - Deux sous-réseaux publics et une table de routage associée permettant de diriger le trafic sortant vers une [Internet Gateway](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html)
+    - Quatre sous-réseaux privés (eks + db) et deux tables de routage associées (une par zone de disponibilité) permettant de drigier le trafic sortant ver une NAT Gateway.
+- Une Internet Gateway
+- Deux NAT Gateway (une par AZ sur chaque sous-réseau public) auxquelles sont associées une adresse [IP élastique](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html)
+- Un [VPC Endpoint](https://docs.aws.amazon.com/whitepapers/latest/aws-privatelink/what-are-vpc-endpoints.html)
+
+### RDS Aurora
+
+Ce module Terraform configure un cluster Amazon Aurora PostgreSQL avec une gestion automatique des secrets, un [proxy RDS](https://aws.amazon.com/fr/rds/proxy/) pour la gestion des connexions, et une configuration du contrôle des accès réseau : 
+
+- Cluster Aurora PostgreSQL (`aws_rds_cluster`) : 
+    - Sauvegarde et récupération automatique (fenêtre de sauvegarde personnalisée).
+    - Mot de passe du compte administrateur géré automatiquement par AWS Secrets Manager.
+    - Options de haute disponibilité via la configuration des zones de disponibilité.
+    - Instances RDS de type writer et reader.
+
+- RDS Proxy (`aws_db_proxy`) :
+    - Authentification basée sur AWS Secrets Manager pour le mot de passe administrateur.
+    - Configuration de pooling des connexions.
+
+- Rôle IAM (`aws_iam_role` et `aws_iam_role_policy_attachment`) créé pour autoriser le proxy RDS à lire et mettre à jour les secrets dans AWS Secrets Manager.
+
+- Security Groups :
+    - Aurora Security Group (`aws_security_group.aurora_sg`) : limite l'accès direct au cluster Aurora en autorisant uniquement les connexions depuis le proxy.
+    - Proxy Security Group (`aws_security_group.aurora_proxy_sg`) : autorise le trafic PostgreSQL (port 5432) depuis des sources externes, comme un cluster EKS.
+
+### Secret
+
+Ce module Terraform crée et gère des secrets dans [AWS Secrets Manager](https://aws.amazon.com/fr/secrets-manager/) :
+
+- Génération du mot de passe : le module crée un mot de passe aléatoire à l’aide de random_password, avec des options de personnalisation telles que la longueur (password_length).
+- Création du secret : un secret est créé (`aws_secretsmanager_secret`) et initialisé avec le mot de passe généré.
+- Versionnage : une version du secret est ajoutée (`aws_secretsmanager_secret_version`) ; elle stocke le mot de passe généré sous la clé password.
+- Rotation automatique : si elle est activée (`needrotation = true`), le module crée une fonction Lambda pour gérer la rotation du secret. Cette dernière est configurée pour se déclencher automatiquement selon un intervalle défini.
+
+> 💬 **Note importante**  
+> - Les secrets dont Terraform a besoin pour créer des ressources sont stockées en clair dans le state file de Terraform. Il faut donc considérer ce state file entier comme une donnée sensible à chiffrer, et dont il faut contrôler l'accès.
+> - Privilégier l'utilisation de secrets entièrement managés par aws lorsque c'est possible et proposé par un service, ce qui facilité la gestion des rotations.

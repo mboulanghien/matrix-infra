@@ -1,5 +1,7 @@
 locals {
-  aws_region = "eu-central-1"
+  aws_region = "eu-west-3"
+  availability_zones_id = ["euw3-az1", "euw3-az2"] 
+  availability_zones   = ["eu-west-3a", "eu-west-3b"]
   remote_state_tags = {
       "managedBy"   = "Terragrunt"
   }
@@ -12,7 +14,7 @@ remote_state {
     if_exists = "overwrite"
   }
   config = {
-    bucket         = "matrix-tf-state"
+    bucket         = "matrix-terraform-state"
     key            = "${path_relative_to_include()}/terraform.tfstate"
     region         = local.aws_region
     encrypt        = true
@@ -21,6 +23,7 @@ remote_state {
     dynamodb_table_tags = local.remote_state_tags
   }
 }
+
 
 generate "versions" {
   path      = "versions.tf"
@@ -51,4 +54,6 @@ EOF
 
 inputs = {
   region = local.aws_region
+  availability_zones = local.availability_zones
+  availability_zones_id = local.availability_zones_id
 }

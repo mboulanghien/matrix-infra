@@ -11,18 +11,20 @@ include "env" {
 
 # --- Spec ---
 # Lambda template : see https://github.com/aws-samples/aws-secrets-manager-rotation-lambdas
-inputs = {
-  env             = include.env.locals.env
-  name            = "db-test-password"
-  description     = "database password"
-  needrotation = true
-  rotation_interval = 7
-  lambda_zip_file = find_in_parent_folders("assets/rotate_secret.zip")
-  lambda_handler = "index.lambda_handler"
-  lambda_runtime = "python3.8"
-}
 
-# --- Data ---
-terraform {
-  source = "../../../infrastructure-modules/secrets-manager"
-}
+# --- Aurora Secret ---
+# inputs = {
+#   env             = include.env.locals.env
+#   name            = "aurora-admin-secret"
+#   description     = "Aurora cluster admin password"
+#   needrotation = false
+#   lambda_zip_file = find_in_parent_folders("assets/rotate_secret.zip")
+#   lambda_handler = "index.lambda_handler"
+#   lambda_runtime = "python3.8"
+# }
+
+# terraform {
+#   source = "../../../infrastructure-modules/secrets-manager"
+# }
+
+# --- Next Secret ---
