@@ -8,5 +8,5 @@ output "db_subnet_ids" {
 }
 
 output "public_subnets_id" {
-  value = [for subnet in aws_subnet.public_subnet : subnet.id]
+  value = aws_subnet.public_subnet[*].id
 }

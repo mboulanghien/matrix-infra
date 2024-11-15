@@ -11,8 +11,8 @@ variable "ec2-bastion-private-key-path" {
   type = string
 }
 
-variable "my-ipv4" {
-  type    = string
+variable "authorized_ips" {
+  type    = list(string)
 }
 
 variable "bastion_instance_type" {
