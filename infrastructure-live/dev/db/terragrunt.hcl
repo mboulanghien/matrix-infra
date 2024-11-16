@@ -17,7 +17,7 @@ dependency "vpc" {
   }
 }
 
-# --- Spec ---
+# --- Module invocation---
 inputs = {
   env           = include.env.locals.env
   vpc_id        = dependency.vpc.outputs.vpc_id
