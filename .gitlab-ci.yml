@@ -1,6 +1,3 @@
-include:
-  - 'ci/check.gitlab-ci.yml'
-
 variables:
   TERRAFORM_IMAGE_VERSION: 1.9.8
   TERRAGRUNT_IMAGE_VERSION: 1.9.8
@@ -15,7 +12,7 @@ format:
   stage: check
   image:
     name: hashicorp/terraform:${TERRAFORM_IMAGE_VERSION}
-  entrypoint: [""]
+    entrypoint: [""]
   script:
     - terraform fmt -check -recursive -write=false -diff
 
@@ -26,18 +23,15 @@ tflint:
     entrypoint:
       - "/usr/bin/env"
       - "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-    script:
-      - tflint --init -c .tflint.hcl
-      - tflint --chdir=infrastructure-modules --recursive --minimum-failure-severity=warning -c $(pwd)/.tflint.hcl
+  script:
+    - tflint --init -c .tflint.hcl
+    - tflint --chdir=infrastructure-modules --recursive --minimum-failure-severity=warning -c $(pwd)/.tflint.hcl
 
 trivy:
   stage: check
   image:
     name: aquasec/trivy:${TRIVY_VERSION}
     entrypoint: [""]
-  cache:
-    paths:
-      - /.cache/trivy
   script:
     - trivy config --exit-code 1 --severity HIGH,CRITICAL .
 
