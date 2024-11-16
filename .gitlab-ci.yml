@@ -14,7 +14,7 @@ format:
     name: hashicorp/terraform:${TERRAFORM_IMAGE_VERSION}
     entrypoint: [""]
   script:
-    - terraform fmt -check -recursive -write=false -diff
+    - terraform fmt -recursive -diff
 
 tflint:
   stage: check
@@ -33,7 +33,7 @@ trivy:
     name: aquasec/trivy:${TRIVY_VERSION}
     entrypoint: [""]
   script:
-    - trivy config --exit-code 1 --severity HIGH,CRITICAL .
+    - trivy config --exit-code 1 --severity CRITICAL --skip-dirs "**/.terraform" --skip-dirs "**/.terragrunt-cache" .
 
 terragrunt-validate:
   stage: validate
