@@ -3,8 +3,46 @@ include:
 
 variables:
   TERRAFORM_IMAGE_VERSION: 1.9.8
+  TERRAGRUNT_IMAGE_VERSION: 1.9.8
   TFLINT_IMAGE_VERSION: v0.54.0
-  CHECKOV_IMAGE_VERSION: 3.2.295
+  TRIVY_VERSION: 0.56.2
 
 stages:
   - check
+  - validate
+
+format:
+  stage: check
+  image:
+    name: hashicorp/terraform:${TERRAFORM_IMAGE_VERSION}
+  entrypoint: [""]
+  script:
+    - terraform fmt -check -recursive -write=false -diff
+
+tflint:
+  stage: check
+  image:
+    name: ghcr.io/terraform-linters/tflint:${TFLINT_IMAGE_VERSION}
+    entrypoint:
+      - "/usr/bin/env"
+      - "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    script:
+      - tflint --init -c .tflint.hcl
+      - tflint --chdir=infrastructure-modules --recursive --minimum-failure-severity=warning -c $(pwd)/.tflint.hcl
+
+trivy:
+  stage: check
+  image:
+    name: aquasec/trivy:${TRIVY_VERSION}
+    entrypoint: [""]
+  cache:
+    paths:
+      - /.cache/trivy
+  script:
+    - trivy config --exit-code 1 --severity HIGH,CRITICAL .
+
+terragrunt-validate:
+  stage: validate
+  image: alpine/terragrunt:${TERRAGRUNT_IMAGE_VERSION}
+  script:
+    - terragrunt run-all validate
