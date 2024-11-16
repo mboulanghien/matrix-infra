@@ -4,17 +4,18 @@ resource "aws_security_group" "aurora_sg" {
   vpc_id      = var.vpc_id
 
   ingress {
+    description     = "Postgres trafic from RDS Proxy"
     from_port       = 5432
     to_port         = 5432
     protocol        = "tcp"
     security_groups = [aws_security_group.aurora_proxy_sg.id]
-    description     = "Allow Aurora access from Proxy"
   }
 
   egress {
+    description = "All trafic"
     from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
@@ -35,7 +36,7 @@ resource "aws_security_group" "aurora_proxy_sg" {
   //     security_groups = [aws_security_group.eks_sg.id]
 
   ingress {
-    description = "TLS from EKS"
+    description = "Postgres trafic from EKS"
     from_port   = 5432
     to_port     = 5432
     protocol    = "tcp"
@@ -43,11 +44,11 @@ resource "aws_security_group" "aurora_proxy_sg" {
   }
 
   egress {
-    from_port        = 0
-    to_port          = 0
-    protocol         = "-1"
-    cidr_blocks      = ["0.0.0.0/0"]
-    ipv6_cidr_blocks = ["::/0"]
+    description = "All trafic"
+    from_port   = 0
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   tags = {

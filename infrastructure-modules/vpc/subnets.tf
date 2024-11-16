@@ -4,7 +4,7 @@ resource "aws_subnet" "public_subnet" {
 
   cidr_block              = var.public_subnets[count.index]
   vpc_id                  = aws_vpc.main.id
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = false
 
   tags = {
     Name        = "${var.env}-public-subnet-${count.index + 1}"

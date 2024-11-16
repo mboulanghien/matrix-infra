@@ -12,7 +12,7 @@ variable "ec2-bastion-private-key-path" {
 }
 
 variable "authorized_ips" {
-  type    = list(string)
+  type = list(string)
 }
 
 variable "bastion_instance_type" {
@@ -21,7 +21,7 @@ variable "bastion_instance_type" {
 }
 
 variable "vpc_id" {
-  type    = string
+  type = string
 }
 
 variable "public_subnets_id" {
