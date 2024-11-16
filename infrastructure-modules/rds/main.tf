@@ -17,7 +17,7 @@ resource "aws_rds_cluster" "main" {
 
   database_name = "${var.env}_${var.db_name}"
 
-  // Auto-managed password by aws secret
+  # Auto-managed password by aws secret
   master_username             = var.master_username
   manage_master_user_password = true
 

@@ -3,11 +3,11 @@ variable "env" {
   type        = string
 }
 
-variable "ec2-bastion-public-key-path" {
+variable "ec2_bastion_public_key_path" {
   type = string
 }
 
-variable "ec2-bastion-private-key-path" {
+variable "ec2_bastion_private_key_path" {
   type = string
 }
 

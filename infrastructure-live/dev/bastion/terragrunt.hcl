@@ -19,11 +19,15 @@ dependency "vpc" {
 }
 
 inputs = {
+  env = include.env.locals.env
   vpc_id = dependency.vpc.outputs.vpc_id
   public_subnets_id = dependency.vpc.outputs.public_subnets_id
+  authorized_ips= ["89.226.205.217/32"]
+  ec2_bastion_private_key_path=""
+  ec2_bastion_public_key_path=""
 }
 
-# --- Data ---
+# --- Module invocation---
 terraform {
   source = "../../../infrastructure-modules/bastion"
 }

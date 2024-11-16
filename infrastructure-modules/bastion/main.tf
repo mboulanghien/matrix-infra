@@ -1,8 +1,8 @@
-resource "aws_instance" "ec2-bastion-host" {
-  ami                    = data.aws_ami.amazon-linux-2.id
+resource "aws_instance" "ec2_bastion_host" {
+  ami                    = data.aws_ami.amazon_linux_2.id
   instance_type          = var.bastion_instance_type
-  key_name               = aws_key_pair.ec2-bastion-host-key-pair.key_name
-  vpc_security_group_ids = [aws_security_group.ec2-bastion-sg.id]
+  key_name               = aws_key_pair.ec2_bastion_host_key_pair.key_name
+  vpc_security_group_ids = [aws_security_group.ec2_bastion_sg.id]
   subnet_id              = var.public_subnets_id[0]
 
   root_block_device {

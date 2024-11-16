@@ -19,7 +19,7 @@ resource "aws_route_table_association" "public_association" {
   route_table_id = aws_route_table.public.id
 }
 
-// Une table de routage par AZ
+# Une table de routage par AZ
 resource "aws_route_table" "private" {
   count  = length(var.availability_zones_id)
   vpc_id = aws_vpc.main.id
@@ -36,7 +36,7 @@ resource "aws_route_table" "private" {
   }
 }
 
-// Association de chaque subnet privé à la table de routage correspondante dans son AZ
+# Association de chaque subnet privé à la table de routage correspondante dans son AZ
 resource "aws_route_table_association" "private_association_eks" {
   count          = length(aws_subnet.private_subnet_eks)
   subnet_id      = aws_subnet.private_subnet_eks[count.index].id

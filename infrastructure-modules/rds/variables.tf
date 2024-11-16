@@ -3,17 +3,12 @@ variable "env" {
   type        = string
 }
 
-variable "region" {
-  description = "aws region to deploy to"
-  type        = string
-}
-
 variable "availability_zones" {
   description = "Availability zones ids"
   type        = list(string)
 }
 
-// -- Cluster
+# -- Cluster
 
 variable "vpc_id" {
   type    = string
@@ -45,7 +40,7 @@ variable "backup_retention_period" {
   default = 7
 }
 
-// -- DB Subnet Group
+# -- DB Subnet Group
 variable "subnet_group_name" {
   type    = string
   default = "aurora-subnet-group"

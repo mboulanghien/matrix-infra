@@ -32,8 +32,8 @@ resource "aws_security_group" "aurora_proxy_sg" {
   description = "Allow Postgres traffic to rds from proxy"
   vpc_id      = var.vpc_id
 
-  // TODO EKS SG
-  //     security_groups = [aws_security_group.eks_sg.id]
+  # TODO EKS SG
+  #     security_groups = [aws_security_group.eks_sg.id]
 
   ingress {
     description = "Postgres trafic from EKS"

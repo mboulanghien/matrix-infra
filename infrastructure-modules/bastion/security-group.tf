@@ -1,4 +1,4 @@
-resource "aws_security_group" "ec2-bastion-sg" {
+resource "aws_security_group" "ec2_bastion_sg" {
   description = "EC2 Bastion Host Security Group"
   name        = "${var.env}-ec2-bastion-sg"
   vpc_id      = var.vpc_id
