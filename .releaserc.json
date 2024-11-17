@@ -1,14 +1,11 @@
 {
-  "branches": [
-        { "name": "prod"
-        },
-        { "name": "staging", "prerelease": "beta"
-        },
-        { "name": "main", "channel": "main", "prerelease": false
+    "branches": [
+        {
+            "name": "production"
         }
     ],
     "tagFormat": "v${version}",
-    "repositoryUrl": "https://gitlab.com/matrix7742243/matrix-infra",
+    "repositoryUrl": "https://gitlab.com/maximebn/test-infra",
     "plugins": [
         [
             "@semantic-release/commit-analyzer",
@@ -91,15 +88,6 @@
             }
         ],
         [
-            "@semantic-release/git",
-            {
-                "assets": [
-                    "CHANGELOG.md"
-                ],
-                "message": "chore(release): next release ${nextRelease.version} \n\nauto-généré par semantic-release"
-            }
-        ],
-        [
             "@semantic-release/gitlab",
             {
                 "gitlabUrl": "https://gitlab.com"
@@ -109,6 +97,17 @@
             "@semantic-release/exec",
             {
                 "prepareCmd": "npm version ${nextRelease.version} --no-git-tag-version"
+            }
+        ],
+        [
+            "@semantic-release/git",
+            {
+                "assets": [
+                    "package.json",
+                    "package-lock.json",
+                    "CHANGELOG.md"
+                ],
+                "message": "chore(release): next release ${nextRelease.version} \n\n${nextRelease.notes}"
             }
         ]
     ]
