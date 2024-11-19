@@ -14,3 +14,7 @@ output "public_subnets_id" {
 output "private_subnets_eks_id" {
   value = aws_subnet.private_subnet_eks[*].id
 }
+
+output "vpc_cidr_block" {
+  value = var.vpc_cidr_block
+}
