@@ -14,7 +14,7 @@ resource "aws_security_group" "eks_cluster_sg" {
   egress {
     description = "Allow cluster API Server to communicate with the worker nodes"
     from_port   = 0
-    to_port     = 65535
+    to_port     = 0
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
@@ -32,11 +32,19 @@ resource "aws_security_group" "eks_node_sg" {
   vpc_id      = var.vpc_id
 
   ingress {
-    description = "Allow node-to-node communication and receive communication from Control plane"
-    from_port   = 0
-    to_port     = 65535
-    protocol    = "-1"
+    description = "Allow communication with Control Plane (and more)"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    description     = "Allow worker Kubelets and pods to receive communication from the cluster control plane"
+    from_port       = 1025
+    to_port         = 65535
+    protocol        = "tcp"
+    security_groups = var.vpc_cidr_block
   }
 
   egress {
