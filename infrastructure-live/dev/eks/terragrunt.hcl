@@ -19,13 +19,13 @@ dependency "vpc" {
   
   mock_outputs = {
     vpc_id = "vpc-1"
-    private_subnets_eks_id = ["10.0.3.0/24", "10.0.4.0/24"]
+    private_subnets_eks_id = ["private-subnet-eks-1", "private-subnet-eks-2"]
     vpc_cidr_block = ["10.0.0.0/16"]
-
   }
 }
 
 inputs = {
+  env = include.env.locals.env
   vpc_id = dependency.vpc.outputs.vpc_id
   private_subnets_eks_id = dependency.vpc.outputs.private_subnets_eks_id
   vpc_cidr_block = dependency.vpc.outputs.vpc_cidr_block

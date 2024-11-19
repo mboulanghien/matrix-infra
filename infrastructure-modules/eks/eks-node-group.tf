@@ -1,21 +1,26 @@
 resource "aws_eks_node_group" "eks_node_group" {
-  cluster_name    = aws_eks_cluster.eks_cluster.name
-  node_group_name = "${var.env}-node-group"
+  node_group_name = "${var.env}-eks-node-group"
+  cluster_name    = aws_eks_cluster.main.name
+  version         = var.eks_version
   node_role_arn   = aws_iam_role.eks_node_group_role.arn
-  subnet_ids      = var.private_subnets_eks_id
+
+  subnet_ids = var.private_subnets_eks_id
+
+  instance_types = var.instance_types
+  capacity_type  = var.capacity_type
+
   scaling_config {
     desired_size = var.desired_size
     max_size     = var.max_size
     min_size     = var.min_size
   }
 
-  instance_types = var.instance_types
-  remote_access {
-    ec2_ssh_key = "aws-key"  # Replace with your key pair name
-  }
-
   update_config {
     max_unavailable = 1
+  }
+
+  lifecycle {
+    ignore_changes = [scaling_config[0].desired_size]
   }
 
   depends_on = [
@@ -29,5 +34,4 @@ resource "aws_eks_node_group" "eks_node_group" {
     environment = var.env
     managedBy   = "Terragrunt"
   }
-
 }
