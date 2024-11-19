@@ -46,8 +46,3 @@ variable "instance_types" {
 variable "private_subnets_eks_id" {
   type = list(string)
 }
-
-variable "vpc_cidr_block" {
-  description = "CIDR (Classless Inter-Domain Routing)"
-  type        = list(string)
-}
