@@ -5,7 +5,7 @@
         }
     ],
     "tagFormat": "v${version}",
-    "repositoryUrl": "https://gitlab.com/maximebn/test-infra",
+    "repositoryUrl": "https://gitlab.com/matrix7742243/matrix-infra",
     "plugins": [
         [
             "@semantic-release/commit-analyzer",

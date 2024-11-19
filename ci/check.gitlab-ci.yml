@@ -1,17 +1,20 @@
-format:
+.check_template: &check_template
   stage: check
-  image:
-    name: hashicorp/terraform:${TERRAFORM_IMAGE_VERSION}
-    entrypoint: [""]
-  script:
-    - terraform fmt -recursive -diff
   rules:
     - if: '$CI_MERGE_REQUEST_ID || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
       when: never
     - when: always
 
+format:
+  <<: *check_template
+  image:
+    name: hashicorp/terraform:${TERRAFORM_IMAGE_VERSION}
+    entrypoint: [""]
+  script:
+    - terraform fmt -recursive -diff
+
 tflint:
-  stage: check
+  <<: *check_template
   image:
     name: ghcr.io/terraform-linters/tflint:${TFLINT_IMAGE_VERSION}
     entrypoint:
@@ -20,19 +23,11 @@ tflint:
   script:
     - tflint --init -c .tflint.hcl
     - tflint --chdir=infrastructure-modules --recursive --minimum-failure-severity=warning -c $(pwd)/.tflint.hcl
-  rules:
-    - if: '$CI_MERGE_REQUEST_ID || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
-      when: never
-    - when: always
 
 trivy:
-  stage: check
+  <<: *check_template
   image:
     name: aquasec/trivy:${TRIVY_VERSION}
     entrypoint: [""]
   script:
     - trivy config --exit-code 1 --severity CRITICAL --skip-dirs "**/.terraform" --skip-dirs "**/.terragrunt-cache" .
-  rules:
-    - if: '$CI_MERGE_REQUEST_ID || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
-      when: never
-    - when: always

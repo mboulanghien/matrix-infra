@@ -7,6 +7,7 @@ variables:
   TERRAGRUNT_IMAGE_VERSION: 1.9.8
   TFLINT_IMAGE_VERSION: v0.54.0
   TRIVY_VERSION: 0.56.2
+  TERRAGRUNT_IMAGE: alpine/terragrunt:${TERRAGRUNT_IMAGE_VERSION}
 
 stages:
   - check
@@ -18,7 +19,7 @@ stages:
 
 terragrunt-validate:
   stage: validate
-  image: alpine/terragrunt:${TERRAGRUNT_IMAGE_VERSION}
+  image: $TERRAGRUNT_IMAGE
   script:
     - terragrunt run-all validate
   rules:
@@ -28,7 +29,7 @@ terragrunt-validate:
 
 terragrunt-plan:
   stage: plan
-  image: alpine/terragrunt:${TERRAGRUNT_IMAGE_VERSION}
+  image: $TERRAGRUNT_IMAGE
   cache:
     key: "$CI_COMMIT_REF_SLUG-terragrunt"
     paths:
@@ -48,7 +49,7 @@ terragrunt-plan:
 
 terragrunt-apply:
   stage: apply
-  image: alpine/terragrunt:${TERRAGRUNT_IMAGE_VERSION}
+  image: $TERRAGRUNT_IMAGE
   script:
     - terragrunt -version
     # - terragrunt run-all init
@@ -64,7 +65,7 @@ terragrunt-apply:
 
 terragrunt-destroy:
   stage: destroy
-  image: alpine/terragrunt:${TERRAGRUNT_IMAGE_VERSION}
+  image: $TERRAGRUNT_IMAGE
   script:
     - terragrunt -version
     # - terragrunt run-all init
