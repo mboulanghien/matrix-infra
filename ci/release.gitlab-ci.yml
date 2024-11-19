@@ -1,0 +1,13 @@
+semantic-release:
+  stage: release
+  image: node:22-alpine
+  script: 
+    - apk add --no-cache git
+    - npm i
+    - npx -y semantic-release
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "production"'
+      when: always
+    - when: never

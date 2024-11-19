@@ -26,7 +26,7 @@ Ce projet utilise [Terragrunt](https://terragrunt.gruntwork.io/) pour gérer une
 └── README.md
 ```
 
-## Prérequis
+## 📢 Prérequis
 
 Avant de commencer, assurez-vous que vous avez installé Node.js et npm sur votre machine.
 
@@ -51,7 +51,7 @@ Pour installer Terragrunt, suivre les [instructions issues de la documentation o
 
 Une liste d'[extensions recommandées](https://code.visualstudio.com/docs/editor/extension-marketplace#_workspace-recommended-extensions) pour VSCode peuvent être trouvées dans le dossier `.vscode`. VSCode proposera de les installer automatiquement lors de la première ouverture du workspace.
 
-## Contributions
+## 💻 Contributions
 
 Ce projet utilise **Commitlint** et **Commitizen** pour standardiser les messages de commit. Voici les règles à suivre :
 
@@ -87,7 +87,7 @@ Les règles appliquées sont :
 
 Le versionnement et la gestion des releases seront automatisés lors du merge dans les branches staging et production.
 
-## Commandes utiles
+## 👀 Commandes utiles
 - Installation des dépendances : 
 
 ```bash
@@ -123,13 +123,45 @@ terragrunt run-all <command> # Appliquer une commande Terraform sur plusieurs co
 terragrunt run-all destroy # Détruire toutes les ressources appliquées dans les dossiers sous le répertoire d'exécution 
 ```
 
-## Remote state
+
+## 🦊 CI/CD
+
+### Etapes
+
+- check : analyse statique (définie dans `ci/check.gitlab-ci.yml`) de la qualité du code.
+    - [Terraform fmt](https://developer.hashicorp.com/terraform/cli/commands/fmt)
+    - [tflint](https://github.com/terraform-linters/tflint)
+    - [trivy](https://github.com/aquasecurity/trivy)
+- validate : valide les fichiers Terraform dans tous les modules.
+- plan : génère un plan d’infrastructure basé sur les modifications apportées au code.
+- release: préparation de la prochaine release (définie dans `ci/release.gitlab-ci.yml`) par [semantic-release](https://github.com/semantic-release/semantic-release)
+- apply : applique les modifications validées par le plan.
+- destroy : détruit les ressources déployées si besoin.
+
+### Workflow
+
+- Chaque push délenche les étapes `check` et `validate`.
+- L'étape `plan` est manuelle pour les branches `main` et `staging`, automatique pour la branche `production`.
+- Les étapes `apply` et `destroy` sont systématiquement manuelles.
+- La release n'est préparée qu'après merge request de la branche `staging` sur la branche `production`. Dans ce cas : 
+    - Les étapes d'analyse statique sont exécutées.
+    - La prochaine version est déterminée par `semantic-release`, et la branche `production` est taguée par ce numéro de version.
+    - Le tag déclenche la suite du pipeline : `plan` et `apply`.
+
+### Helper
+
+Sur les environnements de développement, on peut utiliser le script `helpers/check.sh` pour simuler les différentes étapes de validation statique du code- du pipeline et s'assurer que nos modifications sont conformes.
+
+Ultérieurement, des hooks Git pourraient éventuellement être utilisés pour automatiser ces vérifications sur les environnements de développement.
+
+
+## 💾 Remote state
 
 Terragrunt gère [l'état de l'infrastructure Terraform](https://developer.hashicorp.com/terraform/language/state) en utilisant un backend S3 combiné à un verrouillage (locking) DynamoDB. Ce mécanisme permet à plusieurs utilisateurs ou processus d'accéder à la même infrastructure de manière sécurisée et d'éviter les modifications simultanées.
 
 Afin d'éviter de devoir réécrire la même configuration de ce backend dans chaque fichier `terragrunt.hcl` de notre dossier `infrastructure-live`, Terragrunt propose de définir l'intrégralité de la configuration relative au backend dans un fichier racine `terragrunt.hcl`. De cette façon, Terragrunt se charge, entre autres, de la création des ressources nécessaires (S3, DynamoDB) grâce au bloc `remote_state`. Se référer à la [documentation officielle](https://terragrunt.gruntwork.io/docs/features/keep-your-remote-state-configuration-dry/) pour plus d'infos sur la totalité des fonctionnalités apportées par Terragrunt sur la gestion de l'état distant.
 
-## Modules Terraform
+## 📂 Modules Terraform
 
 ### VPC
 
