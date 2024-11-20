@@ -3,19 +3,7 @@ variable "env" {
   type        = string
 }
 
-variable "ec2_bastion_public_key_path" {
-  type = string
-}
-
-variable "ec2_bastion_private_key_path" {
-  type = string
-}
-
-variable "authorized_ips" {
-  type = list(string)
-}
-
-variable "bastion_instance_type" {
+variable "ssm_instance_type" {
   type    = string
   default = "t2.micro"
 }
