@@ -39,7 +39,7 @@ variable "capacity_type" {
 
 variable "instance_types" {
   type        = list(string)
-  default     = ["t2.micro"]
+  default     = ["t4g.medium"]
   description = "Set of instance types associated with the EKS Node Group."
 }
 
@@ -49,5 +49,5 @@ variable "private_subnets_eks_id" {
 
 variable "vpc_cidr_block" {
   description = "CIDR (Classless Inter-Domain Routing)"
-  type        = list(string)
+  type        = string
 }

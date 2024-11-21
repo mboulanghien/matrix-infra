@@ -44,7 +44,7 @@ resource "aws_security_group" "eks_node_sg" {
     from_port       = 1025
     to_port         = 65535
     protocol        = "tcp"
-    security_groups = var.vpc_cidr_block
+    security_groups = [var.vpc_cidr_block]
   }
 
   egress {
