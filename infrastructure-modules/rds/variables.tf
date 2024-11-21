@@ -64,8 +64,8 @@ variable "description_rds_credentials" {
   type        = string
 }
 
-# --- Secret Rds Proxy---
-variable "description_rds_proxy" {
-  description = "Description of the new secret rds proxy."
+# --- Secret Rds proxy endpoint ---
+variable "description_rds_proxy_endpoint" {
+  description = "Description of the new secret rds proxy endpoint."
   type        = string
 }

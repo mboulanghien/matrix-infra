@@ -9,8 +9,8 @@ resource "random_password" "generated_password" {
 
 # --- Secret Manager RDS Credentials ---
 resource "aws_secretsmanager_secret" "rds_credentials" {
-  description             = var.description_rds_credentials
-  name                    = "${var.env}/rds-credentials"
+  description = var.description_rds_credentials
+  name        = "${var.env}/rds-credentials"
 
   tags = {
     Name        = "${var.env}-rds-credentials"
@@ -23,15 +23,15 @@ resource "aws_secretsmanager_secret" "rds_credentials" {
 resource "aws_secretsmanager_secret_version" "rds_credentials" {
   secret_id = aws_secretsmanager_secret.rds_credentials.id
   secret_string = jsonencode({
-    password = random_password.generated_password.result
-    master_username             = var.master_username
+    master_password = random_password.generated_password.result
+    master_username = var.master_username
   })
 }
 
 # --- Secret Manager RDS Proxy ---
 resource "aws_secretsmanager_secret" "rds_proxy_endpoint" {
-  description             = var.description_rds_proxy
-  name                    = "${var.env}/rds-proxy-endpoint"
+  description = var.description_rds_proxy_endpoint
+  name        = "${var.env}/rds-proxy-endpoint"
 
   tags = {
     Name        = "${var.env}-rds-proxy-endpoint"
@@ -41,7 +41,7 @@ resource "aws_secretsmanager_secret" "rds_proxy_endpoint" {
 }
 
 # --- Version RDS Proxy ---
-resource "aws_secretsmanager_secret_version" "rds_proxy" {
+resource "aws_secretsmanager_secret_version" "rds_proxy_endpoint" {
   secret_id = aws_secretsmanager_secret.rds_proxy_endpoint.id
   secret_string = jsonencode({
     endpoint = aws_db_proxy.main.endpoint
@@ -67,7 +67,7 @@ resource "aws_iam_policy" "allow_rds_secret_credentials" {
 
 # --- Policies to access secret Rds proxy ---
 resource "aws_iam_policy" "allow_rds_proxy_endpoint_access" {
-  name        = "${var.env}-allow-rds-proxy"
+  name        = "${var.env}-allow-rds-proxy-endpoint"
   description = "Allows access to the ${var.env} RDS proxy endpoint secret"
 
   policy = jsonencode({
@@ -76,7 +76,7 @@ resource "aws_iam_policy" "allow_rds_proxy_endpoint_access" {
       {
         Action   = ["secretsmanager:GetSecretValue"]
         Effect   = "Allow"
-        Resource = aws_secretsmanager_secret.rds_proxy.arn
+        Resource = aws_secretsmanager_secret.rds_proxy_endpoint.arn
       }
     ]
   })

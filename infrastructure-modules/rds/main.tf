@@ -12,6 +12,8 @@ resource "aws_rds_cluster" "main" {
   preferred_backup_window = "05:00-07:00"
   skip_final_snapshot     = true
 
+  db_cluster_parameter_group_name = aws_rds_cluster_parameter_group.aurora_pg_params.name
+
   network_type           = "IPV4"
   vpc_security_group_ids = [aws_security_group.aurora_sg.id]
 
@@ -19,6 +21,7 @@ resource "aws_rds_cluster" "main" {
 
   # Auto-managed password by aws secret
   master_username             = var.master_username
+  master_password             = random_password.generated_password.result
   manage_master_user_password = false
 
   tags = {
@@ -34,12 +37,12 @@ resource "aws_rds_cluster_parameter_group" "aurora_pg_params" {
   description = "Add parameter group for Aurora PostgreSQL"
 
   parameter {
-    name  = "POSTGRES_INITDB_ARGS"
-    value = "--locale=C --encoding=UTF-8"
+    name  = "locale"
+    value = "C"
   }
-}
 
-resource "aws_rds_cluster_parameter_group_association" "aurora_pg_cluster_assoc" {
-  cluster_identifier = aws_rds_cluster.main.id
-  parameter_group_name = aws_rds_cluster_parameter_group.aurora_pg_params.name
+  parameter {
+    name  = "client_encoding"
+    value = "UTF8"  # Spécifie l'encodage des données envoyées par le client
+  }
 }
