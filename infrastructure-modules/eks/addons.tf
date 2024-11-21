@@ -1,9 +1,9 @@
 data "aws_eks_cluster" "default" {
-  name = "${var.env}-eks-cluster"
+  name = aws_eks_cluster.main.name
 }
 
 data "aws_eks_cluster_auth" "default" {
-  name = "${var.env}-eks-cluster"
+  name = aws_eks_cluster.main.name
 }
 
 provider "kubernetes" {
@@ -20,16 +20,6 @@ provider "helm" {
   }
 }
 
-resource "helm_repository" "cert_manager" {
-  name = "jetstack"
-  url  = "https://charts.jetstack.io"
-}
-
-resource "helm_repository" "external_secrets" {
-  name = "external-secrets"
-  url  = "https://charts.external-secrets.io"
-}
-
 resource "kubernetes_namespace" "cert_manager" {
   metadata {
     name = "cert-manager"
@@ -39,13 +29,13 @@ resource "kubernetes_namespace" "cert_manager" {
 resource "helm_release" "cert_manager" {
   name       = "cert-manager"
   chart      = "cert-manager"
-  repository = helm_repository.cert_manager.url
+  repository = "https://charts.jetstack.io"
   namespace  = kubernetes_namespace.cert_manager.metadata[0].name
-  version    = "v1.13.0"
+  version    = "v1.16.2"
   values = [
     <<EOF
-         installCRDs: true
-          EOF 
+    installCRDs: true
+    EOF 
   ]
 }
 
@@ -58,7 +48,7 @@ resource "kubernetes_namespace" "external_secrets" {
 resource "helm_release" "external_secrets" {
   name       = "external-secrets"
   chart      = "external-secrets"
-  repository = helm_repository.external_secrets.url
+  repository = "https://charts.external-secrets.io"
   namespace  = kubernetes_namespace.external_secrets.metadata[0].name
-  version    = "0.10.0"
+  version    = "0.10.6"
 }
