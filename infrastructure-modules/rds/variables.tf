@@ -50,3 +50,22 @@ variable "db_subnet_ids" {
   type    = list(string)
   default = []
 }
+
+# --- Password ---
+variable "password_length" {
+  description = "Password length"
+  type        = number
+  default     = 20
+}
+
+# --- Secret Rds Credentials ---
+variable "description_rds_credentials" {
+  description = "Description of the new secret rds credentials."
+  type        = string
+}
+
+# --- Secret Rds Proxy---
+variable "description_rds_proxy" {
+  description = "Description of the new secret rds proxy."
+  type        = string
+}

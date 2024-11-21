@@ -19,11 +19,27 @@ resource "aws_rds_cluster" "main" {
 
   # Auto-managed password by aws secret
   master_username             = var.master_username
-  manage_master_user_password = true
+  manage_master_user_password = false
 
   tags = {
     Name        = "${var.env}-aurora-cluster"
     environment = var.env
     managedBy   = "Terragrunt"
   }
+}
+
+resource "aws_rds_cluster_parameter_group" "aurora_pg_params" {
+  name        = "${var.env}-aurora-pg-params"
+  family      = "aurora-postgresql" 
+  description = "Add parameter group for Aurora PostgreSQL"
+
+  parameter {
+    name  = "POSTGRES_INITDB_ARGS"
+    value = "--locale=C --encoding=UTF-8"
+  }
+}
+
+resource "aws_rds_cluster_parameter_group_association" "aurora_pg_cluster_assoc" {
+  cluster_identifier = aws_rds_cluster.main.id
+  parameter_group_name = aws_rds_cluster_parameter_group.aurora_pg_params.name
 }
