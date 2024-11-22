@@ -22,9 +22,6 @@ inputs = {
   env = include.env.locals.env
   vpc_id = dependency.vpc.outputs.vpc_id
   public_subnets_id = dependency.vpc.outputs.public_subnets_id
-  authorized_ips= ["89.226.205.217/32","192.168.1.17/32"]
-  ec2_bastion_private_key_path="../../../../ssh/bastion-ssh"
-  ec2_bastion_public_key_path="../../../../ssh/bastion-ssh.pub"
 }
 
 # --- Module invocation---
