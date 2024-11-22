@@ -8,8 +8,7 @@ variable "availability_zones" {
   type        = list(string)
 }
 
-# -- Cluster
-
+# -- Cluster --
 variable "vpc_id" {
   type    = string
   default = ""
@@ -17,7 +16,7 @@ variable "vpc_id" {
 
 variable "db_name" {
   type    = string
-  default = "aurora-db"
+  default = "rds-db"
 }
 
 variable "master_username" {
@@ -27,7 +26,7 @@ variable "master_username" {
 
 variable "instance_class" {
   type    = string
-  default = "db.t3.medium"
+  default = "db.t3.small"
 }
 
 variable "deletion_protection" {
@@ -49,4 +48,10 @@ variable "subnet_group_name" {
 variable "db_subnet_ids" {
   type    = list(string)
   default = []
+}
+
+variable "password_length" {
+  description = "Password length"
+  type        = number
+  default     = 20
 }

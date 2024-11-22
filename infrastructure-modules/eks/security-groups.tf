@@ -40,11 +40,11 @@ resource "aws_security_group" "eks_node_sg" {
   }
 
   ingress {
-    description     = "Allow worker Kubelets and pods to receive communication from the cluster control plane"
-    from_port       = 1025
-    to_port         = 65535
-    protocol        = "tcp"
-    security_groups = [var.vpc_cidr_block]
+    description = "Allow worker Kubelets and pods to receive communication from the cluster control plane"
+    from_port   = 1025
+    to_port     = 65535
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr_block]
   }
 
   egress {

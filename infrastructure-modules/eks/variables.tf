@@ -39,7 +39,7 @@ variable "capacity_type" {
 
 variable "instance_types" {
   type        = list(string)
-  default     = ["t4g.medium"]
+  default     = ["t2.medium"]
   description = "Set of instance types associated with the EKS Node Group."
 }
 
