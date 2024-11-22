@@ -1,48 +1,75 @@
-resource "aws_rds_cluster" "main" {
-  cluster_identifier   = "${var.env}-aurora-cluster"
-  availability_zones   = var.availability_zones
-  db_subnet_group_name = aws_db_subnet_group.main.name
+resource "aws_db_instance" "main" {
+  identifier        = "${var.env}-rds-instance"
+  engine            = "postgres"
+  engine_version    = "16"
+  instance_class    = var.instance_class
+  allocated_storage = 20
+  storage_type      = "gp2"
+  db_name           = "${var.env}_${var.db_name}"
+  username          = var.master_username
+  password          = random_password.generated_password.result
 
-  engine         = "aurora-postgresql"
-  engine_version = "16.1"
-
-  storage_encrypted       = true
-  deletion_protection     = var.deletion_protection
-  backup_retention_period = var.backup_retention_period
-  preferred_backup_window = "05:00-07:00"
-  skip_final_snapshot     = true
-
-  db_cluster_parameter_group_name = aws_rds_cluster_parameter_group.aurora_pg_params.name
-
+  multi_az               = false
+  publicly_accessible    = false
+  vpc_security_group_ids = [aws_security_group.rds_sg.id]
+  db_subnet_group_name   = aws_db_subnet_group.main.name
   network_type           = "IPV4"
-  vpc_security_group_ids = [aws_security_group.aurora_sg.id]
 
-  database_name = "${var.env}_${var.db_name}"
+  parameter_group_name = aws_db_parameter_group.main.name
 
-  # Auto-managed password by aws secret
-  master_username             = var.master_username
-  master_password             = random_password.generated_password.result
-  manage_master_user_password = false
+
+  deletion_protection     = var.deletion_protection
+  skip_final_snapshot     = true
+  backup_retention_period = var.backup_retention_period
+  backup_window           = "05:00-07:00"
+
+  depends_on = [aws_secretsmanager_secret.rds_credentials]
 
   tags = {
-    Name        = "${var.env}-aurora-cluster"
+    Name        = "${var.env}-rds-instance"
     environment = var.env
     managedBy   = "Terragrunt"
   }
 }
 
-resource "aws_rds_cluster_parameter_group" "aurora_pg_params" {
-  name        = "${var.env}-aurora-pg-params"
-  family      = "aurora-postgresql" 
-  description = "Add parameter group for Aurora PostgreSQL"
+resource "aws_db_instance" "replica" {
+  identifier             = "${var.env}-rds-replica"
+  instance_class         = var.instance_class
+  engine                 = aws_db_instance.main.engine
+  replicate_source_db    = aws_db_instance.main.identifier
+  publicly_accessible    = false
+  vpc_security_group_ids = [aws_security_group.rds_sg.id]
 
-  parameter {
-    name  = "locale"
-    value = "C"
+  tags = {
+    Name        = "${var.env}-rds-replica"
+    environment = var.env
+    managedBy   = "Terragrunt"
   }
+}
+
+resource "aws_db_parameter_group" "main" {
+  name        = "${var.env}-rds-param-group"
+  family      = "postgres16"
+  description = "Parameter group for RDS PostgreSQL"
 
   parameter {
     name  = "client_encoding"
-    value = "UTF8"  # Spécifie l'encodage des données envoyées par le client
+    value = "utf8"
+  }
+  parameter {
+    name  = "lc_messages"
+    value = "C"
+  }
+  parameter {
+    name  = "lc_monetary"
+    value = "C"
+  }
+  parameter {
+    name  = "lc_numeric"
+    value = "C"
+  }
+  parameter {
+    name  = "lc_time"
+    value = "C"
   }
 }

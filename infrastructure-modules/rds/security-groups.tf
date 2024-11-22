@@ -1,17 +1,18 @@
-resource "aws_security_group" "aurora_sg" {
+resource "aws_security_group" "rds_sg" {
   description = "Allow PostgreSQL access from Synapse servers"
-  name        = "${var.env}-aurora-sg"
+  name        = "${var.env}-rdss-sg"
   vpc_id      = var.vpc_id
 
   ingress {
-    description     = "Postgres trafic from RDS Proxy"
-    from_port       = 5432
-    to_port         = 5432
-    protocol        = "tcp"
-    security_groups = [aws_security_group.aurora_proxy_sg.id]
+    description = "Postgres trafic from EKS"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   egress {
+    description = "All trafic"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -19,15 +20,15 @@ resource "aws_security_group" "aurora_sg" {
   }
 
   tags = {
-    Name        = "${var.env}-aurora-sg"
+    Name        = "${var.env}-rds-sg"
     environment = var.env
     managedBy   = "Terragrunt"
   }
 }
 
 
-resource "aws_security_group" "aurora_proxy_sg" {
-  name        = "${var.env}-aurora-proxy-sg"
+resource "aws_security_group" "rds_proxy_sg" {
+  name        = "${var.env}-rds-proxy-sg"
   description = "Allow Postgres traffic to rds from proxy"
   vpc_id      = var.vpc_id
 
@@ -51,7 +52,7 @@ resource "aws_security_group" "aurora_proxy_sg" {
   }
 
   tags = {
-    Name        = "${var.env}-aurora-proxy-sg"
+    Name        = "${var.env}-rds-proxy-sg"
     environment = var.env
     managedBy   = "Terragrunt"
   }
