@@ -1,6 +1,6 @@
-# Automatisation de l'approvisionnement de l'infrastructure pour matrix
+[![Pipeline status](https://gitlab.com/matrix7742243/matrix-infra/badges/main/pipeline.svg)](https://gitlab.com/matrix7742243/matrix-infra/-/pipelines) [![Last release](https://gitlab.com/matrix7742243/matrix-infra/badges/main/pipeline.svg)](https://gitlab.com/matrix7742243/matrix-infra/-/releases)
 
-Ce projet utilise [Terragrunt](https://terragrunt.gruntwork.io/) pour gérer une infrastructure cloud sur AWS avec des modules réutilisables. sur trois environnements différents : développement, réproduction (staging) et production. Les modules Terraform sont organisés pour être réutilisables, tandis que Terragrunt centralise la configuration, les variables et les backends pour chaque environnement. Voici la structure du projet : 
+Ce projet utilise [Terragrunt](https://terragrunt.gruntwork.io/) pour gérer une infrastructure cloud sur AWS avec des modules réutilisables. sur trois environnements différents. Les modules Terraform sont organisés pour être réutilisables, tandis que Terragrunt centralise la configuration, les variables et les backends pour chaque environnement : 
 
 ```bash
 ├── assets
@@ -28,7 +28,7 @@ Ce projet utilise [Terragrunt](https://terragrunt.gruntwork.io/) pour gérer une
 
 ## 📢 Prérequis
 
-Avant de commencer, assurez-vous que vous avez installé Node.js et npm sur votre machine.
+Avant de commencer, assurez-vous d'avoir installé Node.js et npm sur votre machine.
 
 ### Installation des dépendances
 
