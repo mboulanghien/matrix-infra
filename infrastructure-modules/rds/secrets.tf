@@ -30,11 +30,11 @@ resource "aws_secretsmanager_secret_version" "rds_credentials" {
 
 resource "aws_secretsmanager_secret" "rds_proxy_endpoint" {
   description             = "RDS Database endpoint"
-  name                    = "${var.env}/rds-proxy-endpoint"
+  name                    = "${var.env}/rds-endpoint"
   recovery_window_in_days = 0
 
   tags = {
-    Name        = "${var.env}-rds-proxy-endpoint"
+    Name        = "${var.env}-rds-endpoint"
     environment = var.env
     managedBy   = "Terragrunt"
   }
@@ -43,6 +43,6 @@ resource "aws_secretsmanager_secret" "rds_proxy_endpoint" {
 resource "aws_secretsmanager_secret_version" "rds_proxy_endpoint" {
   secret_id = aws_secretsmanager_secret.rds_proxy_endpoint.id
   secret_string = jsonencode({
-    endpoint = aws_db_proxy.main.endpoint
+    endpoint = aws_db_instance.main.address
   })
 }

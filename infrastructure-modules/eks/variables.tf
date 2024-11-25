@@ -38,16 +38,58 @@ variable "capacity_type" {
 }
 
 variable "instance_types" {
+  description = "Set of instance types associated with the EKS Node Group."
   type        = list(string)
   default     = ["t2.medium"]
-  description = "Set of instance types associated with the EKS Node Group."
 }
 
 variable "private_subnets_eks_id" {
-  type = list(string)
+  description = "Set of eks subnets ids."
+  type        = list(string)
 }
 
 variable "vpc_cidr_block" {
   description = "CIDR (Classless Inter-Domain Routing)"
   type        = string
+}
+
+# --- EFS dependencies ---
+variable "efs_csi_driver_namespace" {
+  description = "EFS CSI Driver namespace"
+  type        = string
+  default     = "matrix"
+}
+
+variable "efs_csi_driver_sa" {
+  description = "Service account name for csi driver"
+  type        = string
+  default     = "efs-csi-controller-sa"
+}
+
+variable "aws_efs_file_system_id" {
+  description = "Main EFS filesystem ID"
+  type        = string
+}
+
+variable "zone_a_mount_target_id" {
+  description = "Zone A EFS mount target ID"
+  type        = string
+}
+
+variable "zone_b_mount_target_id" {
+  description = "Zone B EFS mount target ID"
+  type        = string
+}
+
+# --- ESO dependencies ---
+variable "eso_namespace" {
+  description = "External Secrets Operator namespace"
+  type        = string
+  default     = "external-secrets"
+}
+
+variable "eso_sa" {
+  description = "Default service account name for External Secret Operator"
+  type        = string
+  default     = "external-secrets"
 }

@@ -54,3 +54,93 @@ resource "aws_iam_role_policy_attachment" "eks_ecr_policy" {
   role       = aws_iam_role.eks_node_group_role.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
+
+# --- EKS Pod Identities : EFS CSI Driver---
+resource "aws_iam_role" "efs_csi_driver" {
+  name        = "${var.env}-eks-pod-efs-role"
+  description = "Allow EKS pods to access EFS"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ]
+        Principal = {
+          Service = "pods.eks.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_eks_pod_identity_association" "efs_csi_driver" {
+  cluster_name    = aws_eks_cluster.main.name
+  namespace       = var.efs_csi_driver_namespace
+  service_account = var.efs_csi_driver_sa
+  role_arn        = aws_iam_role.efs_csi_driver.arn
+}
+
+resource "aws_iam_role_policy_attachment" "efs_csi_driver" {
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEFSCSIDriverPolicy"
+  role       = aws_iam_role.efs_csi_driver.name
+}
+
+# --- EKS Pod Identities : External Secrets Operator---
+
+resource "aws_iam_role" "eso" {
+  name        = "${var.env}-eks-pod-eso-role"
+  description = "Allow EKS pods to access Secrets"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ]
+        Principal = {
+          Service = "pods.eks.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_policy" "secrets_read_only" {
+  name        = "SecretsReadOnly"
+  description = "Policy to allow read-only access to AWS Secrets Manager"
+  policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Effect = "Allow",
+        Action = [
+          "secretsmanager:GetResourcePolicy",
+          "secretsmanager:GetSecretValue",
+          "secretsmanager:DescribeSecret",
+          "secretsmanager:ListSecrets",
+          "secretsmanager:ListSecretVersionIds"
+        ],
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "eso" {
+  policy_arn = aws_iam_policy.secrets_read_only.arn
+  role       = aws_iam_role.eso.name
+}
+
+resource "aws_eks_pod_identity_association" "eso_role" {
+  cluster_name    = aws_eks_cluster.main.name
+  namespace       = var.eso_namespace
+  service_account = var.eso_sa
+  role_arn        = aws_iam_role.eso.arn
+}
