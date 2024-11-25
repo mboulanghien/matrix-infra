@@ -31,7 +31,7 @@ resource "aws_lambda_function" "rds_db_creator" {
 resource "aws_lambda_invocation" "invoke_create_db" {
   function_name = aws_lambda_function.rds_db_creator.function_name
   input = jsonencode({
-    database               = "${var.env}_yala1_synapse",
+    database               = "${var.env}_${var.db_name}",
     rds_credentials_secret = aws_secretsmanager_secret.rds_credentials.name
     db_host                = aws_db_instance.main.address
     region_name            = "eu-west-3"

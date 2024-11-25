@@ -5,7 +5,7 @@ resource "aws_db_instance" "main" {
   instance_class    = var.instance_class
   allocated_storage = 20
   storage_type      = "gp2"
-  db_name           = "${var.env}_${var.db_name}"
+  db_name           = "archive"
   username          = var.master_username
   password          = random_password.generated_password.result
 
