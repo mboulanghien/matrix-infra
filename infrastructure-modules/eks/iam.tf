@@ -144,3 +144,64 @@ resource "aws_eks_pod_identity_association" "eso_role" {
   service_account = var.eso_sa
   role_arn        = aws_iam_role.eso.arn
 }
+
+# --- EKS Pod Identities : External DNS---
+resource "aws_iam_role" "external_dns" {
+  name        = "${var.env}-eks-pod-external-dns-role"
+  description = "Allow EKS pods to access Route 53"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ]
+        Principal = {
+          Service = "pods.eks.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_policy" "eks_external_dns_policy" {
+  name        = "eks-external-dns-policy"
+  description = "Policy to allow EKS to use Route 53"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "route53:CreateHostedZone",
+          "route53:DeleteHostedZone",
+          "route53:ListHostedZones",
+          "route53:GetHostedZone",
+          "route53:UpdateHostedZoneComment",
+          "route53:ChangeResourceRecordSets",
+          "route53:GetChange",
+          "route53:ListResourceRecordSets",
+          "route53:GetTrafficPolicy",
+          "route53:ListTrafficPolicies",
+          "route53:ListTrafficPolicyInstances"
+        ]
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "external_dns" {
+  policy_arn = aws_iam_policy.eks_external_dns_policy.arn
+  role       = aws_iam_role.external_dns.name
+}
+
+resource "aws_eks_pod_identity_association" "external_dns_role" {
+  cluster_name    = aws_eks_cluster.main.name
+  namespace       = "external-dns"
+  service_account = "external-dns-sa"
+  role_arn        = aws_iam_role.external_dns.arn
+}

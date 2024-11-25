@@ -140,4 +140,46 @@ resource "helm_release" "traefik" {
     name  = "dashboard.enabled"
     value = "false"
   }
+
+  values = [
+    jsonencode({
+      service = {
+        annotations = {
+          "service.beta.kubernetes.io/aws-load-balancer-type"   = "nlb"
+          "service.beta.kubernetes.io/aws-load-balancer-scheme" = "internet-facing"
+          "external-dns.alpha.kubernetes.io/hostname"           = "${var.env}-matrix.maximebn.com"
+        }
+      }
+    })
+  ]
+
+}
+
+# --- External DNS --- #
+resource "kubernetes_namespace" "external_dns" {
+  metadata {
+    labels = {
+      name = "external-dns"
+    }
+    name = "external-dns"
+  }
+}
+
+resource "helm_release" "external_dns" {
+  name       = "external-dns"
+  namespace  = "external-dns"
+  wait       = true
+  repository = "oci://registry-1.docker.io/bitnamicharts"
+  chart      = "external-dns"
+  version    = "8.6.0"
+
+  set {
+    name  = "serviceAccount.create"
+    value = true
+  }
+
+  set {
+    name  = "serviceAccount.name"
+    value = "external-dns-sa"
+  }
 }
