@@ -174,21 +174,24 @@ resource "aws_iam_policy" "eks_external_dns_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect = "Allow"
-        Action = [
-          "route53:CreateHostedZone",
-          "route53:DeleteHostedZone",
-          "route53:ListHostedZones",
-          "route53:GetHostedZone",
-          "route53:UpdateHostedZoneComment",
-          "route53:ChangeResourceRecordSets",
-          "route53:GetChange",
-          "route53:ListResourceRecordSets",
-          "route53:GetTrafficPolicy",
-          "route53:ListTrafficPolicies",
-          "route53:ListTrafficPolicyInstances"
+        "Effect" : "Allow",
+        "Action" : [
+          "route53:ChangeResourceRecordSets"
+        ],
+        "Resource" : [
+          "arn:aws:route53:::hostedzone/*"
         ]
-        Resource = "*"
+      },
+      {
+        "Effect" : "Allow",
+        "Action" : [
+          "route53:ListHostedZones",
+          "route53:ListResourceRecordSets",
+          "route53:ListTagsForResource"
+        ],
+        "Resource" : [
+          "*"
+        ]
       }
     ]
   })
@@ -201,7 +204,7 @@ resource "aws_iam_role_policy_attachment" "external_dns" {
 
 resource "aws_eks_pod_identity_association" "external_dns_role" {
   cluster_name    = aws_eks_cluster.main.name
-  namespace       = "external-dns"
-  service_account = "external-dns-sa"
+  namespace       = var.edns_namespace
+  service_account = var.edns_sa
   role_arn        = aws_iam_role.external_dns.arn
 }

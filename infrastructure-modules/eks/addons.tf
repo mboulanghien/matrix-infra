@@ -128,33 +128,6 @@ resource "helm_release" "cert_manager" {
   }
 }
 
-# --- Traefik --- #
-resource "helm_release" "traefik" {
-  name             = "traefik"
-  repository       = "https://helm.traefik.io/traefik"
-  chart            = "traefik"
-  namespace        = "traefik"
-  create_namespace = true
-  version          = "33.0.0"
-  set {
-    name  = "dashboard.enabled"
-    value = "false"
-  }
-
-  values = [
-    jsonencode({
-      service = {
-        annotations = {
-          "service.beta.kubernetes.io/aws-load-balancer-type"   = "nlb"
-          "service.beta.kubernetes.io/aws-load-balancer-scheme" = "internet-facing"
-          "external-dns.alpha.kubernetes.io/hostname"           = "${var.env}-matrix.maximebn.com"
-        }
-      }
-    })
-  ]
-
-}
-
 # --- External DNS --- #
 resource "kubernetes_namespace" "external_dns" {
   metadata {
@@ -169,17 +142,47 @@ resource "helm_release" "external_dns" {
   name       = "external-dns"
   namespace  = "external-dns"
   wait       = true
-  repository = "oci://registry-1.docker.io/bitnamicharts"
+  repository = "https://kubernetes-sigs.github.io/external-dns/"
   chart      = "external-dns"
-  version    = "8.6.0"
+  version    = "1.15.0"
+
+  values = [
+    jsonencode({
+      serviceAccount = {
+        annotations = {
+          "eks.amazonaws.com/role-arn" = aws_iam_role.external_dns.arn
+        }
+        create = true
+        name   = "external-dns-sa"
+      }
+    })
+  ]
+  depends_on = [kubernetes_namespace.external_dns]
+}
+
+# --- Traefik --- #
+resource "helm_release" "traefik" {
+  name             = "traefik"
+  repository       = "https://helm.traefik.io/traefik"
+  chart            = "traefik"
+  namespace        = "traefik"
+  create_namespace = true
+  version          = "33.0.0"
 
   set {
-    name  = "serviceAccount.create"
-    value = true
+    name  = "dashboard.enabled"
+    value = "false"
   }
 
-  set {
-    name  = "serviceAccount.name"
-    value = "external-dns-sa"
-  }
+  values = [
+    jsonencode({
+      service = {
+        annotations = {
+          "service.beta.kubernetes.io/aws-load-balancer-type"   = "nlb"
+          "service.beta.kubernetes.io/aws-load-balancer-scheme" = "internet-facing"
+        }
+      }
+    })
+  ]
+  depends_on = [helm_release.external_dns]
 }

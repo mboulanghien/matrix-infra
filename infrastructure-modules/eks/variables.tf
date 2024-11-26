@@ -93,3 +93,16 @@ variable "eso_sa" {
   type        = string
   default     = "external-secrets"
 }
+
+# --- External Secrets dependencies ---
+variable "edns_namespace" {
+  description = "External DNS neamspace"
+  type        = string
+  default     = "external-dns"
+}
+
+variable "edns_sa" {
+  description = "Default service account name for External DNS"
+  type        = string
+  default     = "external-dns-sa"
+}
