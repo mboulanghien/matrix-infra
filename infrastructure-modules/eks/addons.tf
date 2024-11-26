@@ -128,6 +128,66 @@ resource "helm_release" "cert_manager" {
   }
 }
 
+# --- Cluster Issuer --- #
+resource "kubernetes_manifest" "cluster_issuer" {
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = var.ci_name
+    }
+    spec = {
+      acme = {
+        server = var.ci_acme_server
+        email  = var.ci_acme_mail
+        privateKeySecretRef = {
+          name = "letsencrypt-key"
+        }
+        solvers = [{
+          http01 = {
+            ingress = {
+              class = var.ci_ingress_class
+            }
+          }
+        }]
+
+      }
+    }
+  }
+}
+
+# --- External DNS --- #
+resource "kubernetes_namespace" "external_dns" {
+  metadata {
+    labels = {
+      name = "external-dns"
+    }
+    name = "external-dns"
+  }
+}
+
+resource "helm_release" "external_dns" {
+  name       = "external-dns"
+  namespace  = "external-dns"
+  wait       = true
+  repository = "https://kubernetes-sigs.github.io/external-dns/"
+  chart      = "external-dns"
+  version    = "1.15.0"
+
+  values = [
+    jsonencode({
+      serviceAccount = {
+        annotations = {
+          "eks.amazonaws.com/role-arn" = aws_iam_role.external_dns.arn
+        }
+        create = true
+        name   = "external-dns-sa"
+      }
+    })
+  ]
+  depends_on = [kubernetes_namespace.external_dns]
+}
+
 # --- Traefik --- #
 resource "helm_release" "traefik" {
   name             = "traefik"
@@ -136,8 +196,21 @@ resource "helm_release" "traefik" {
   namespace        = "traefik"
   create_namespace = true
   version          = "33.0.0"
+
   set {
     name  = "dashboard.enabled"
     value = "false"
   }
+
+  values = [
+    jsonencode({
+      service = {
+        annotations = {
+          "service.beta.kubernetes.io/aws-load-balancer-type"   = "nlb"
+          "service.beta.kubernetes.io/aws-load-balancer-scheme" = "internet-facing"
+        }
+      }
+    })
+  ]
+  depends_on = [helm_release.external_dns]
 }

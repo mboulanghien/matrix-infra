@@ -93,3 +93,41 @@ variable "eso_sa" {
   type        = string
   default     = "external-secrets"
 }
+
+# --- External Secrets dependencies ---
+variable "edns_namespace" {
+  description = "External DNS neamspace"
+  type        = string
+  default     = "external-dns"
+}
+
+variable "edns_sa" {
+  description = "Default service account name for External DNS"
+  type        = string
+  default     = "external-dns-sa"
+}
+
+# --- Cluster Issuer ---
+variable "ci_name" {
+  description = "Default name for Cluster Issuer"
+  type        = string
+  default     = "${var.env}-letsencrypt"
+}
+
+variable "ci_acme_server" {
+  description = "Defautl acme server"
+  type        = string
+  default     = "https://acme-staging-v02.api.letsencrypt.org/directory"
+}
+
+variable "ci_acme_mail" {
+  description = "Default acme mail"
+  type        = string
+  default     = "matrix.datascientest@gmail.com"
+}
+
+variable "ci_ingress_class" {
+  description = "Default ingress class name"
+  type        = string
+  default     = "traefik"
+}
