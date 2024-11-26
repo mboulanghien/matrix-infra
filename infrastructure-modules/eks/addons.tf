@@ -128,6 +128,34 @@ resource "helm_release" "cert_manager" {
   }
 }
 
+# --- Cluster Issuer --- #
+resource "kubernetes_manifest" "cluster_issuer" {
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = var.ci_name
+    }
+    spec = {
+      acme = {
+        server = var.ci_acme_server
+        email  = var.ci_acme_mail
+        privateKeySecretRef = {
+          name = "letsencrypt-key"
+        }
+        solvers = [{
+          http01 = {
+            ingress = {
+              class = var.ci_ingress_class
+            }
+          }
+        }]
+
+      }
+    }
+  }
+}
+
 # --- External DNS --- #
 resource "kubernetes_namespace" "external_dns" {
   metadata {
