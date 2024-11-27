@@ -111,7 +111,7 @@ variable "edns_sa" {
 variable "ci_name" {
   description = "Default name for Cluster Issuer"
   type        = string
-  default     = "${var.env}-letsencrypt"
+  default     = "letsencrypt"
 }
 
 variable "ci_acme_server" {

@@ -134,7 +134,7 @@ resource "kubernetes_manifest" "cluster_issuer" {
     apiVersion = "cert-manager.io/v1"
     kind       = "ClusterIssuer"
     metadata = {
-      name = var.ci_name
+      name = "${var.env}-${var.ci_name}"
     }
     spec = {
       acme = {
