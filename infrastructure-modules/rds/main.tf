@@ -21,7 +21,8 @@ resource "aws_db_instance" "main" {
   backup_window           = "05:00-07:00"
   apply_immediately       = true
   backup_retention_period = var.backup_retention_period
-  skip_final_snapshot     = true
+  skip_final_snapshot     = false
+  final_snapshot_identifier = "dbsnapshot"
 
   depends_on = [aws_secretsmanager_secret.rds_credentials]
 
