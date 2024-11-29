@@ -55,7 +55,7 @@ resource "aws_iam_role_policy_attachment" "eks_ecr_policy" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
 
-# --- EKS Pod Identities : EFS CSI Driver---
+# --- EKS Pod Identities : EFS CSI Driver --- #
 resource "aws_iam_role" "efs_csi_driver" {
   name        = "${var.env}-eks-pod-efs-role"
   description = "Allow EKS pods to access EFS"
@@ -89,7 +89,7 @@ resource "aws_iam_role_policy_attachment" "efs_csi_driver" {
   role       = aws_iam_role.efs_csi_driver.name
 }
 
-# --- EKS Pod Identities : External Secrets Operator---
+# --- EKS Pod Identities : External Secrets Operator --- #
 
 resource "aws_iam_role" "eso" {
   name        = "${var.env}-eks-pod-eso-role"
@@ -145,10 +145,10 @@ resource "aws_eks_pod_identity_association" "eso_role" {
   role_arn        = aws_iam_role.eso.arn
 }
 
-# --- EKS Pod Identities : External DNS---
+# --- EKS Pod Identities : External DNS --- #
 resource "aws_iam_role" "external_dns" {
   name        = "${var.env}-eks-pod-external-dns-role"
-  description = "Allow EKS pods to access Route 53"
+  description = "Allow EDNS pods to access Route 53"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -169,7 +169,7 @@ resource "aws_iam_role" "external_dns" {
 
 resource "aws_iam_policy" "eks_external_dns_policy" {
   name        = "eks-external-dns-policy"
-  description = "Policy to allow EKS to use Route 53"
+  description = "Policy to allow EDNS pods to use Route 53"
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -207,4 +207,67 @@ resource "aws_eks_pod_identity_association" "external_dns_role" {
   namespace       = var.edns_namespace
   service_account = var.edns_sa
   role_arn        = aws_iam_role.external_dns.arn
+}
+
+# --- EKS Pod Identities : Cert-manager --- #
+
+resource "aws_iam_role" "cert_manager" {
+  name        = "${var.env}-eks-pod-cert-manager-role"
+  description = "Allow cert-manager pods pods to access Route 53"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ]
+        Principal = {
+          Service = "pods.eks.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_policy" "eks_cert_manager_policy" {
+  name        = "eks-cert-manager-policy"
+  description = "Policy to allow cert-manager pods to use Route 53"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        "Effect" : "Allow",
+        "Action" : "route53:GetChange",
+        "Resource" : "arn:aws:route53:::change/*"
+      },
+      {
+        "Effect" : "Allow",
+        "Action" : [
+          "route53:ChangeResourceRecordSets",
+          "route53:ListResourceRecordSets"
+        ],
+        "Resource" : "arn:aws:route53:::hostedzone/*"
+      },
+      {
+        "Effect" : "Allow",
+        "Action" : "route53:ListHostedZonesByName",
+        "Resource" : "*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "cert_manager" {
+  policy_arn = aws_iam_policy.eks_cert_manager_policy.arn
+  role       = aws_iam_role.cert_manager.name
+}
+
+resource "aws_eks_pod_identity_association" "cert_manager_role" {
+  cluster_name    = aws_eks_cluster.main.name
+  namespace       = var.cert_manager_namespace
+  service_account = var.cert_manager_sa
+  role_arn        = aws_iam_role.cert_manager.arn
 }

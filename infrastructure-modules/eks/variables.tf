@@ -96,7 +96,7 @@ variable "eso_sa" {
 
 # --- External DNS --- #
 variable "edns_namespace" {
-  description = "External DNS neamspace"
+  description = "External DNS namespace"
   type        = string
   default     = "external-dns"
 }
@@ -105,6 +105,19 @@ variable "edns_sa" {
   description = "Default service account name for External DNS"
   type        = string
   default     = "external-dns-sa"
+}
+
+# --- Cert-manager --- #
+variable "cert_manager_namespace" {
+  description = "Cert-manager namespace"
+  type        = string
+  default     = "cert-manager"
+}
+
+variable "cert_manager_sa" {
+  description = "Default service account name for Cert-manager"
+  type        = string
+  default     = "cert-manager-sa"
 }
 
 # --- Flux --- #

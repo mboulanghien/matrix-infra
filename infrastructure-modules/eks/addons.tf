@@ -144,9 +144,9 @@ resource "helm_release" "external_secrets_operator" {
 resource "kubernetes_namespace" "external_dns" {
   metadata {
     labels = {
-      name = "external-dns"
+      name = var.edns_namespace
     }
-    name = "external-dns"
+    name = var.edns_namespace
   }
 }
 
@@ -165,7 +165,45 @@ resource "helm_release" "external_dns" {
           "eks.amazonaws.com/role-arn" = aws_iam_role.external_dns.arn
         }
         create = true
-        name   = "external-dns-sa"
+        name   = var.edns_sa
+      }
+    })
+  ]
+  depends_on = [kubernetes_namespace.external_dns]
+}
+
+# --- Cert-manager --- #
+
+resource "kubernetes_namespace" "cert_manager" {
+  metadata {
+    labels = {
+      name = var.cert_manager_namespace
+    }
+    name = var.cert_manager_namespace
+  }
+}
+
+resource "helm_release" "cert_manager" {
+  name             = "cert-manager"
+  repository       = "https://charts.jetstack.io"
+  chart            = "cert-manager"
+  version          = "v1.16.2"
+  namespace        = var.cert_manager_namespace
+  create_namespace = false
+
+  set {
+    name  = "installCRDs"
+    value = "true"
+  }
+
+  values = [
+    jsonencode({
+      serviceAccount = {
+        annotations = {
+          "eks.amazonaws.com/role-arn" = aws_iam_role.cert_manager.arn
+        }
+        create = true
+        name   = var.cert_manager_sa
       }
     })
   ]
