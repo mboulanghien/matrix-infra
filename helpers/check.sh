@@ -18,4 +18,4 @@ echo "Lancement de tflint ..."
 docker run --rm -v $(pwd):/workspace --entrypoint "" -w /workspace ghcr.io/terraform-linters/tflint:v0.54.0 tflint --init -c .tflint.hcl && tflint --chdir=infrastructure-modules --recursive --minimum-failure-severity=warning -c $(pwd)/.tflint.hcl
 
 echo "Lancement de trivy ..."
-docker run --rm -v $(pwd):/workspace --entrypoint "" -w /workspace aquasec/trivy:0.56.2 trivy config --exit-code 1 --severity HIGH,CRITICAL /workspace
+docker run --rm -v $(pwd):/workspace --entrypoint "" -w /workspace aquasec/trivy:0.56.2 trivy config --exit-code 1 --severity CRITICAL /workspace

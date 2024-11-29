@@ -1,3 +1,12 @@
+# --- Data --- #
+data "aws_secretsmanager_secret" "gitlab_token" {
+  name = "terraform/gitlab-provider-token"
+}
+
+data "aws_secretsmanager_secret_version" "gitlab_token_version" {
+  secret_id = data.aws_secretsmanager_secret.gitlab_token.id
+}
+
 # --- Pod Identity --- #
 resource "aws_eks_addon" "pod_identity" {
   cluster_name  = aws_eks_cluster.main.name
@@ -18,6 +27,25 @@ provider "helm" {
     cluster_ca_certificate = base64decode(data.aws_eks_cluster.default.certificate_authority[0].data)
     token                  = data.aws_eks_cluster_auth.default.token
   }
+}
+
+provider "flux" {
+  kubernetes = {
+    host                   = data.aws_eks_cluster.default.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.default.certificate_authority[0].data)
+    token                  = data.aws_eks_cluster_auth.default.token
+  }
+  git = {
+    url = var.git_repository_url
+    ssh = {
+      username    = "git"
+      private_key = tls_private_key.flux_key.private_key_pem
+    }
+  }
+}
+
+provider "gitlab" {
+  token = jsondecode(data.aws_secretsmanager_secret_version.gitlab_token_version.secret_string)["GITLAB_TOKEN"]
 }
 
 # --- EFS CSI Driver --- #
@@ -112,22 +140,6 @@ resource "helm_release" "external_secrets_operator" {
   depends_on = [kubernetes_namespace.external_secrets]
 }
 
-# --- Cert Manager --- #
-
-resource "helm_release" "cert_manager" {
-  name             = "cert-manager"
-  repository       = "https://charts.jetstack.io"
-  chart            = "cert-manager"
-  version          = "v1.16.2"
-  namespace        = "cert-manager"
-  create_namespace = true
-
-  set {
-    name  = "installCRDs"
-    value = "true"
-  }
-}
-
 # --- External DNS --- #
 resource "kubernetes_namespace" "external_dns" {
   metadata {
@@ -160,29 +172,35 @@ resource "helm_release" "external_dns" {
   depends_on = [kubernetes_namespace.external_dns]
 }
 
-# --- Traefik --- #
-resource "helm_release" "traefik" {
-  name             = "traefik"
-  repository       = "https://helm.traefik.io/traefik"
-  chart            = "traefik"
-  namespace        = "traefik"
-  create_namespace = true
-  version          = "33.0.0"
+# --- Gitlab --- #
+resource "tls_private_key" "flux_key" {
+  algorithm   = "ECDSA"
+  ecdsa_curve = "P256"
+}
 
-  set {
-    name  = "dashboard.enabled"
-    value = "false"
-  }
+resource "gitlab_deploy_key" "this" {
+  project  = var.dk_gitlab_project
+  title    = "${var.env}-flux-token"
+  key      = tls_private_key.flux_key.public_key_openssh
+  can_push = true
+}
 
-  values = [
-    jsonencode({
-      service = {
-        annotations = {
-          "service.beta.kubernetes.io/aws-load-balancer-type"   = "nlb"
-          "service.beta.kubernetes.io/aws-load-balancer-scheme" = "internet-facing"
-        }
-      }
-    })
+# --- Flux --- #
+resource "flux_bootstrap_git" "this" {
+  depends_on = [gitlab_deploy_key.this]
+
+  embedded_manifests = true
+  path               = var.cluster_path
+
+  components = [
+    "source-controller",
+    "kustomize-controller",
+    "helm-controller",
+    "notification-controller"
   ]
-  depends_on = [helm_release.external_dns]
+
+  components_extra = [
+    "image-reflector-controller",
+    "image-automation-controller"
+  ]
 }
