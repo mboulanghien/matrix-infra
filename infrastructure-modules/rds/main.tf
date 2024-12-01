@@ -17,11 +17,12 @@ resource "aws_db_instance" "main" {
 
   parameter_group_name = aws_db_parameter_group.main.name
 
-  deletion_protection     = var.deletion_protection
-  backup_window           = "05:00-07:00"
-  apply_immediately       = true
-  backup_retention_period = var.backup_retention_period
-  skip_final_snapshot     = true
+  deletion_protection       = var.deletion_protection
+  backup_window             = "05:00-07:00"
+  apply_immediately         = true
+  backup_retention_period   = var.backup_retention_period
+  skip_final_snapshot       = false
+  final_snapshot_identifier = "dbsnapshot"
 
   depends_on = [aws_secretsmanager_secret.rds_credentials]
 

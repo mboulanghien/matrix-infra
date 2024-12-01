@@ -53,7 +53,7 @@ variable "vpc_cidr_block" {
   type        = string
 }
 
-# --- EFS dependencies ---
+# --- Elastic File System --- #
 variable "efs_csi_driver_namespace" {
   description = "EFS CSI Driver namespace"
   type        = string
@@ -81,7 +81,7 @@ variable "zone_b_mount_target_id" {
   type        = string
 }
 
-# --- ESO dependencies ---
+# --- External Secrets Operator --- #
 variable "eso_namespace" {
   description = "External Secrets Operator namespace"
   type        = string
@@ -94,9 +94,9 @@ variable "eso_sa" {
   default     = "external-secrets"
 }
 
-# --- External Secrets dependencies ---
+# --- External DNS --- #
 variable "edns_namespace" {
-  description = "External DNS neamspace"
+  description = "External DNS namespace"
   type        = string
   default     = "external-dns"
 }
@@ -107,27 +107,36 @@ variable "edns_sa" {
   default     = "external-dns-sa"
 }
 
-# --- Cluster Issuer ---
-variable "ci_name" {
-  description = "Default name for Cluster Issuer"
+# --- Cert-manager --- #
+variable "cert_manager_namespace" {
+  description = "Cert-manager namespace"
   type        = string
-  default     = "${var.env}-letsencrypt"
+  default     = "cert-manager"
 }
 
-variable "ci_acme_server" {
-  description = "Defautl acme server"
+variable "cert_manager_sa" {
+  description = "Default service account name for Cert-manager"
   type        = string
-  default     = "https://acme-staging-v02.api.letsencrypt.org/directory"
+  default     = "cert-manager-sa"
 }
 
-variable "ci_acme_mail" {
-  description = "Default acme mail"
+# --- Flux --- #
+variable "git_repository_url" {
+  description = "Default git repository URL to watch"
   type        = string
-  default     = "matrix.datascientest@gmail.com"
+  default     = "ssh://git@gitlab.com/matrix7742243/matrix-platform.git"
 }
 
-variable "ci_ingress_class" {
-  description = "Default ingress class name"
+variable "cluster_path" {
+  description = "Default path to sync"
   type        = string
-  default     = "traefik"
+  default     = "clusters/production"
+}
+
+# --- Gitlab --- #:
+variable "dk_gitlab_project" {
+  description = "The GitLab project in which deploy key must be created"
+  sensitive   = true
+  type        = string
+  default     = "matrix7742243/matrix-platform"
 }

@@ -3,11 +3,6 @@ variable "env" {
   type        = string
 }
 
-variable "availability_zones" {
-  description = "Availability zones ids"
-  type        = list(string)
-}
-
 # --- Cluster --- #
 variable "vpc_id" {
   type    = string

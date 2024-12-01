@@ -7,5 +7,17 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.70.0"
     }
+    flux = {
+      source  = "fluxcd/flux"
+      version = ">= 1.2"
+    }
+    gitlab = {
+      source  = "gitlabhq/gitlab"
+      version = ">= 16.10"
+    }
+    tls = {
+      source  = "hashicorp/tls"
+      version = ">= 4.0"
+    }
   }
 }
