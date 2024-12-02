@@ -1,4 +1,4 @@
-# --- Init ---
+# --- Init --- #
 include "root" {
   path = find_in_parent_folders()
 }
@@ -9,7 +9,7 @@ include "env" {
   merge_strategy = "no_merge"
 }
 
-# --- Module invocation---
+# --- Module invocation --- #
 inputs = {
   env             = include.env.locals.env
   vpc_cidr_block = "10.1.0.0/16"
@@ -19,5 +19,5 @@ inputs = {
 }
 
 terraform {
-  source = "git::https://gitlab.com/maximebn/test-infra.git//infrastructure-modules/vpc?ref=v1.0.0"
+  source = "git::https://gitlab.com/matrix7742243/matrix-infra.git//infrastructure-modules/vpc?ref=1.0.0"
 }

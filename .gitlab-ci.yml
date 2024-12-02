@@ -62,7 +62,7 @@ terragrunt-apply:
     - terragrunt -version
     - cd $ENV_PATH
     - terragrunt run-all init
-    - terragrunt run-all apply
+    - terragrunt run-all apply -auto-approve -terragrunt-non-interactive
   needs:
     - terragrunt-plan
   when: manual
@@ -88,7 +88,7 @@ terragrunt-destroy:
   script:
     - cd $ENV_PATH
     - terragrunt run-all init
-    - terragrunt run-all destroy -auto-approve
+    - terragrunt run-all destroy -auto-approve -terragrunt-non-interactive
   needs:
     - terragrunt-apply
   when: manual
