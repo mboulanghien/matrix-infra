@@ -57,11 +57,6 @@ variable "lambda_zip_file" {
   type        = string
 }
 
-variable "psycopg2_zip_file" {
-  description = "File path to the Psycopg2 dependency ZIP file"
-  type        = string
-}
-
 variable "lambda_handler" {
   description = "Lambda function handler"
   type        = string

@@ -44,7 +44,7 @@ terragrunt-plan:
       - $CI_PROJECT_DIR/matrix-infra.tfplan
     expire_in: 24 hour
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "feature/32-staging-env"
       changes:
         - infrastructure-live/staging/**/*
       variables:
@@ -69,7 +69,7 @@ terragrunt-apply:
   environment:
     name: $ENV_NAME
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "feature/32-staging-env"
       changes:
         - infrastructure-live/staging/**/*
       variables:
@@ -95,7 +95,7 @@ terragrunt-destroy:
   environment:
     name: $ENV_NAME
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "feature/32-staging-env"
       changes:
         - infrastructure-live/staging/**/*
       variables:
