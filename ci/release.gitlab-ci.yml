@@ -8,6 +8,7 @@ semantic-release:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
       when: never
-    - if: '$CI_COMMIT_BRANCH == "production"'
-      when: always
+    - if: $CI_COMMIT_BRANCH == "main"
+      changes:
+        - infrastructure-modules/**/*
     - when: never
