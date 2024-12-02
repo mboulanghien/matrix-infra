@@ -1,15 +1,8 @@
-resource "aws_lambda_layer_version" "psycopg2_layer" {
-  layer_name          = "psycopg2-layer"
-  compatible_runtimes = ["python3.8"]
-  filename            = var.psycopg2_zip_file
-}
-
 resource "aws_lambda_function" "rds_db_creator" {
   filename         = var.lambda_zip_file
   function_name    = "${var.env}-bootstrap-db"
   handler          = var.lambda_handler
   runtime          = var.lambda_runtime
-  layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
   role             = aws_iam_role.lambda_role.arn
   timeout          = 10
   source_code_hash = filebase64sha256(var.lambda_zip_file)
@@ -19,7 +12,7 @@ resource "aws_lambda_function" "rds_db_creator" {
     security_group_ids = [aws_security_group.lambda_sg.id]
   }
 
-  depends_on = [aws_db_instance.main, aws_lambda_layer_version.psycopg2_layer]
+  depends_on = [aws_db_instance.main]
 
   tags = {
     Name        = "${var.env}-rds-bootstrap-lambda"
@@ -36,7 +29,7 @@ resource "aws_lambda_invocation" "invoke_create_db" {
     db_host                = aws_db_instance.main.address
     region_name            = "eu-west-3"
   })
-  depends_on = [aws_lambda_function.rds_db_creator, aws_lambda_layer_version.psycopg2_layer]
+  depends_on = [aws_lambda_function.rds_db_creator]
 }
 
 resource "aws_iam_role" "lambda_role" {

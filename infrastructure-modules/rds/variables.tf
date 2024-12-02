@@ -71,5 +71,5 @@ variable "lambda_handler" {
 variable "lambda_runtime" {
   description = "Runtime"
   type        = string
-  default     = "python3.8"
+  default     = "python3.11"
 }

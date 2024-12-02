@@ -26,7 +26,7 @@ inputs = {
   lambda_zip_file = find_in_parent_folders("assets/db_bootstrap.zip")
   psycopg2_zip_file = find_in_parent_folders("assets/layer.zip")
   lambda_handler = "bootstrap.lambda_handler"
-  lambda_runtime = "python3.8"
+  lambda_runtime = "python3.11"
 }
 
 terraform {
