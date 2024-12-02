@@ -4,7 +4,7 @@
             "name": "main"
         }
     ],
-    "tagFormat": "v${version}",
+    "tagFormat": "${version}",
     "repositoryUrl": "https://gitlab.com/matrix7742243/matrix-infra",
     "plugins": [
         [

@@ -19,5 +19,5 @@ inputs = {
 }
 
 terraform {
-  source = "../../../infrastructure-modules/vpc"
+  source = "git::https://gitlab.com/maximebn/test-infra.git//infrastructure-modules/vpc?ref=v1.0.0"
 }
