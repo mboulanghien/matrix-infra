@@ -84,6 +84,11 @@ resource "helm_release" "efs_csi_driver" {
     value = "true"
   }
 
+  set {
+    name  = "controller.replicaCount"
+    value = 1
+  }
+
   depends_on = [
     var.zone_a_mount_target_id,
     var.zone_b_mount_target_id,
