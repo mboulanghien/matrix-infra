@@ -184,15 +184,10 @@ Ce module Terraform configure un cluster Amazon Aurora PostgreSQL avec une gesti
     - Options de haute disponibilité via la configuration des zones de disponibilité.
     - Instances RDS de type writer et reader.
 
-- RDS Proxy (`aws_db_proxy`) :
-    - Authentification basée sur AWS Secrets Manager pour le mot de passe administrateur.
-    - Configuration de pooling des connexions.
-
 - Rôle IAM (`aws_iam_role` et `aws_iam_role_policy_attachment`) créé pour autoriser le proxy RDS à lire et mettre à jour les secrets dans AWS Secrets Manager.
 
 - Security Groups :
     - Aurora Security Group (`aws_security_group.aurora_sg`) : limite l'accès direct au cluster Aurora en autorisant uniquement les connexions depuis le proxy.
-    - Proxy Security Group (`aws_security_group.aurora_proxy_sg`) : autorise le trafic PostgreSQL (port 5432) depuis des sources externes, comme un cluster EKS.
 
 ### Secret
 
