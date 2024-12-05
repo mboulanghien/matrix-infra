@@ -4,6 +4,11 @@ variable "env" {
 }
 
 # --- Cluster --- #
+variable "create_replica" {
+  type    = bool
+  default = true
+}
+
 variable "vpc_id" {
   type    = string
   default = ""
@@ -21,7 +26,7 @@ variable "master_username" {
 
 variable "instance_class" {
   type    = string
-  default = "db.t3.small"
+  default = "db.t4g.small"
 }
 
 variable "deletion_protection" {

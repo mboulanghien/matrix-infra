@@ -1,9 +1,4 @@
-# --- Init ---
-
-terraform {
-  source = "../../../infrastructure-modules/efs"
-}
-
+# --- Init --- #
 include "root" {
   path = find_in_parent_folders()
 }
@@ -24,9 +19,14 @@ dependency "vpc" {
   }
 }
 
+# --- Module invocation --- #
 inputs = {
   env = include.env.locals.env
   vpc_id = dependency.vpc.outputs.vpc_id
   private_subnets_eks_id = dependency.vpc.outputs.private_subnets_eks_id
   vpc_cidr_block = dependency.vpc.outputs.vpc_cidr_block
+}
+
+terraform {
+  source = "../../../infrastructure-modules/efs"
 }

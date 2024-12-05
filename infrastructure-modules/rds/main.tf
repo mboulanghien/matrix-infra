@@ -17,12 +17,11 @@ resource "aws_db_instance" "main" {
 
   parameter_group_name = aws_db_parameter_group.main.name
 
-  deletion_protection       = var.deletion_protection
-  backup_window             = "05:00-07:00"
-  apply_immediately         = true
-  backup_retention_period   = var.backup_retention_period
-  skip_final_snapshot       = false
-  final_snapshot_identifier = "dbsnapshot"
+  deletion_protection     = var.deletion_protection
+  backup_window           = "05:00-07:00"
+  apply_immediately       = true
+  backup_retention_period = var.backup_retention_period
+  skip_final_snapshot     = true
 
   depends_on = [aws_secretsmanager_secret.rds_credentials]
 
@@ -34,12 +33,14 @@ resource "aws_db_instance" "main" {
 }
 
 resource "aws_db_instance" "replica" {
+  count                  = var.create_replica ? 1 : 0
   identifier             = "${var.env}-rds-replica"
   instance_class         = var.instance_class
   engine                 = aws_db_instance.main.engine
   replicate_source_db    = aws_db_instance.main.identifier
   publicly_accessible    = false
   vpc_security_group_ids = [aws_security_group.rds_sg.id]
+  skip_final_snapshot    = true
 
   tags = {
     Name        = "${var.env}-rds-replica"

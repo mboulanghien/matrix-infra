@@ -1,4 +1,4 @@
-# --- Init ---
+# --- Init --- #
 include "root" {
   path = find_in_parent_folders()
 }
@@ -18,13 +18,16 @@ dependency "vpc" {
   }
 }
 
+
+
+# --- Module invocation --- #
+
 inputs = {
   env = include.env.locals.env
   vpc_id = dependency.vpc.outputs.vpc_id
   public_subnets_id = dependency.vpc.outputs.public_subnets_id
 }
 
-# --- Module invocation---
 terraform {
   source = "../../../infrastructure-modules/bastion"
 }

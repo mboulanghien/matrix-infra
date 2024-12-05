@@ -1,4 +1,4 @@
-# --- Init ---
+# --- Init --- #
 include "root" {
   path = find_in_parent_folders()
 }
@@ -17,7 +17,7 @@ dependency "vpc" {
   }
 }
 
-# --- Module invocation---
+# --- Module invocation --- #
 inputs = {
   env           = include.env.locals.env
   vpc_id        = dependency.vpc.outputs.vpc_id

@@ -18,13 +18,13 @@ dependency "vpc" {
   }
 }
 
+# --- Module invocation --- #
 inputs = {
   env = include.env.locals.env
   vpc_id = dependency.vpc.outputs.vpc_id
   public_subnets_id = dependency.vpc.outputs.public_subnets_id
 }
 
-# --- Module invocation --- #
 terraform {
   source = "git::https://gitlab.com/matrix7742243/matrix-infra.git//infrastructure-modules/bastion?ref=1.0.0"
 }

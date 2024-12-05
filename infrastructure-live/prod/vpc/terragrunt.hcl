@@ -1,4 +1,4 @@
-# --- Init ---
+# --- Init --- #
 include "root" {
   path = find_in_parent_folders()
 }
@@ -9,7 +9,7 @@ include "env" {
   merge_strategy = "no_merge"
 }
 
-# --- Module invocation---
+# --- Module invocation --- #
 inputs = {
   env             = include.env.locals.env
   vpc_cidr_block = "10.0.0.0/16"

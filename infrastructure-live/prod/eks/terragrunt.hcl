@@ -1,8 +1,4 @@
-# --- Init ---
-
-terraform {
-  source = "../../../infrastructure-modules/eks"
-}
+# --- Init --- #
 
 include "root" {
   path = find_in_parent_folders()
@@ -34,6 +30,7 @@ dependency "efs" {
   }
 }
 
+# --- Module invocation --- #
 inputs = {
   env = include.env.locals.env
   vpc_id = dependency.vpc.outputs.vpc_id
@@ -42,4 +39,8 @@ inputs = {
   aws_efs_file_system_id = dependency.efs.outputs.aws_efs_file_system_id
   zone_a_mount_target_id = dependency.efs.outputs.zone_a_mount_target_id
   zone_b_mount_target_id = dependency.efs.outputs.zone_b_mount_target_id
+}
+
+terraform {
+  source = "../../../infrastructure-modules/eks"
 }

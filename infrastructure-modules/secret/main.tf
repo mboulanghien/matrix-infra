@@ -45,7 +45,7 @@ resource "aws_secretsmanager_secret_rotation" "main" {
 # --- Rotation Lambda ---
 resource "aws_lambda_function" "rotation_lambda" {
   filename      = var.lambda_zip_file
-  function_name = "rotation_lambda"
+  function_name = "${var.env}-rotation_lambda"
   role          = aws_iam_role.lambda_rotation_role.arn
   handler       = var.lambda_handler
   runtime       = var.lambda_runtime
@@ -66,7 +66,7 @@ resource "aws_lambda_permission" "allow_secretsmanager" {
 }
 
 resource "aws_iam_role" "lambda_rotation_role" {
-  name = "custom-lambda-rotation-role"
+  name = "${var.env}-custom-lambda-rotation-role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -88,7 +88,7 @@ resource "aws_iam_role_policy_attachment" "lambda_rotation_policy_attachment" {
 }
 
 resource "aws_iam_policy" "lambda_rotation_policy" {
-  name = "CustomLambdaRotationPolicy"
+  name = "${var.env}-custom-lambda-rotation-policy"
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
