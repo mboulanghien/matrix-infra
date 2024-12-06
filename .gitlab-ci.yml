@@ -31,7 +31,7 @@ plan-staging:
   stage: plan
   image: $TERRAGRUNT_IMAGE
   script:
-    - terragrunt run-all plan --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
+    - terragrunt run-all plan --terragrunt-non-interactive --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
       when: never
@@ -44,7 +44,7 @@ plan-production:
   stage: plan
   image: $TERRAGRUNT_IMAGE
   script:
-    - terragrunt run-all plan --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
+    - terragrunt run-all plan --terragrunt-non-interactive --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
       when: never
@@ -57,7 +57,7 @@ apply-staging:
   stage: apply
   image: $TERRAGRUNT_IMAGE
   script:
-    - terragrunt run-all apply --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
+    - terragrunt run-all apply --terragrunt-non-interactive --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
   needs:
     - plan-staging
   when: manual
@@ -75,7 +75,7 @@ apply-production:
   stage: apply
   image: $TERRAGRUNT_IMAGE
   script:
-    - terragrunt run-all apply --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
+    - terragrunt run-all apply --terragrunt-non-interactive --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
   needs:
     - plan-production
   when: manual
@@ -93,7 +93,7 @@ destroy-staging:
   stage: destroy
   image: $TERRAGRUNT_IMAGE
   script:
-    - terragrunt run-all destroy --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
+    - terragrunt run-all destroy --terragrunt-non-interactive --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
   when: manual
   environment:
     name: staging
@@ -109,7 +109,7 @@ destroy-prod:
   stage: destroy
   image: $TERRAGRUNT_IMAGE
   script:
-    - terragrunt run-all destroy --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
+    - terragrunt run-all destroy --terragrunt-non-interactive --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
   when: manual
   environment:
     name: production
