@@ -9,5 +9,5 @@ include "envcommon" {
 }
 
 terraform {
-  source = "${include.envcommon.locals.base_source_url}?ref=main"
+  source = "${include.envcommon.locals.base_source_url}?ref=1.0.1"
 }
