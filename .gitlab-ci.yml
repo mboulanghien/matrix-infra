@@ -29,6 +29,7 @@ terragrunt-validate:
 
 plan-staging:
   stage: plan
+  image: $TERRAGRUNT_IMAGE
   script:
     - terragrunt run-all plan --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
   rules:
@@ -41,6 +42,7 @@ plan-staging:
 
 plan-production:
   stage: plan
+  image: $TERRAGRUNT_IMAGE
   script:
     - terragrunt run-all plan --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
   rules:
@@ -89,6 +91,7 @@ apply-production:
 
 destroy-staging:
   stage: destroy
+  image: $TERRAGRUNT_IMAGE
   script:
     - terragrunt run-all destroy --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
   when: manual
@@ -104,6 +107,7 @@ destroy-staging:
 
 destroy-prod:
   stage: destroy
+  image: $TERRAGRUNT_IMAGE
   script:
     - terragrunt run-all destroy --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
   when: manual
