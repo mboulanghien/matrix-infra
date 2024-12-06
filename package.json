@@ -1,6 +1,6 @@
 {
   "name": "matrix-infra",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "matrix infra-as-code",
   "scripts": {
     "commit": "git-cz",
