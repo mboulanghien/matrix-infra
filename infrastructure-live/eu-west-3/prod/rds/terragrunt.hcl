@@ -8,6 +8,11 @@ include "envcommon" {
   expose = true
 }
 
+inputs = {
+  create_replica = false
+  instance_class = "db.t4g.micro"
+}
+
 terraform {
   source = "${include.envcommon.locals.base_source_url}?ref=1.0.0"
 }

@@ -1,0 +1,24 @@
+detect-changes:
+  stage: detect
+  script:
+    - |
+      if git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep infrastructure-live/_envcommon; then
+        echo "common_changed=true" >> .env
+      else
+        echo "common_changed=false" >> .env
+      fi
+      
+      if git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep -q infrastructure-live/eu-west-3/staging/; then
+        echo "staging_changed=true" >> .env
+      else
+        echo "staging_changed=false" >> .env
+      fi
+
+      if git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep infrastructure-live/eu-west-3/prod; then
+        echo "prod_changed=true" >> .env
+      else
+        echo "prod_changed=false" >> .env
+      fi
+  artifacts:
+    reports:
+      dotenv: .env
