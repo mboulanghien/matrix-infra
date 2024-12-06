@@ -36,7 +36,7 @@ provider "flux" {
     token                  = data.aws_eks_cluster_auth.default.token
   }
   git = {
-    url = var.git_repository_url
+    url = var.flux_git_repository_url
     ssh = {
       username    = "git"
       private_key = tls_private_key.flux_key.private_key_pem
@@ -67,7 +67,8 @@ resource "kubernetes_namespace" "matrix" {
 }
 
 resource "helm_release" "efs_csi_driver" {
-  name = "aws-efs-csi-driver"
+  count = var.create_efs ? 1 : 0
+  name  = "aws-efs-csi-driver"
 
   repository = "https://kubernetes-sigs.github.io/aws-efs-csi-driver/"
   chart      = "aws-efs-csi-driver"
@@ -84,6 +85,11 @@ resource "helm_release" "efs_csi_driver" {
     value = "true"
   }
 
+  set {
+    name  = "controller.replicaCount"
+    value = 1
+  }
+
   depends_on = [
     var.zone_a_mount_target_id,
     var.zone_b_mount_target_id,
@@ -93,6 +99,7 @@ resource "helm_release" "efs_csi_driver" {
 
 # --- Storage class --- #
 resource "kubernetes_storage_class_v1" "efs" {
+  count = var.create_efs ? 1 : 0
   metadata {
     name = "efs"
   }
@@ -113,6 +120,7 @@ resource "kubernetes_storage_class_v1" "efs" {
 # --- External Secrets Operator --- #
 
 resource "kubernetes_namespace" "external_secrets" {
+  count = var.create_eso ? 1 : 0
   metadata {
     labels = {
       name = "external-secrets"
@@ -122,17 +130,18 @@ resource "kubernetes_namespace" "external_secrets" {
 }
 
 resource "helm_release" "external_secrets_operator" {
+  count      = var.create_eso ? 1 : 0
   name       = "external-secrets"
   chart      = "external-secrets"
   repository = "https://charts.external-secrets.io"
-  namespace  = kubernetes_namespace.external_secrets.metadata[0].name
+  namespace  = kubernetes_namespace.external_secrets[0].metadata[0].name
   version    = "0.10.6"
 
   values = [
     jsonencode({
       serviceAccount = {
         annotations = {
-          "eks.amazonaws.com/role-arn" = aws_iam_role.eso.arn
+          "eks.amazonaws.com/role-arn" = aws_iam_role.eso[0].arn
         }
       }
     })
@@ -142,6 +151,8 @@ resource "helm_release" "external_secrets_operator" {
 
 # --- External DNS --- #
 resource "kubernetes_namespace" "external_dns" {
+  count = var.create_edns ? 1 : 0
+
   metadata {
     labels = {
       name = var.edns_namespace
@@ -151,6 +162,8 @@ resource "kubernetes_namespace" "external_dns" {
 }
 
 resource "helm_release" "external_dns" {
+  count = var.create_edns ? 1 : 0
+
   name       = "external-dns"
   namespace  = "external-dns"
   wait       = true
@@ -162,19 +175,21 @@ resource "helm_release" "external_dns" {
     jsonencode({
       serviceAccount = {
         annotations = {
-          "eks.amazonaws.com/role-arn" = aws_iam_role.external_dns.arn
+          "eks.amazonaws.com/role-arn" = aws_iam_role.external_dns[0].arn
         }
         create = true
         name   = var.edns_sa
       }
     })
   ]
-  depends_on = [kubernetes_namespace.external_dns]
+  depends_on = [kubernetes_namespace.external_dns[0]]
 }
 
 # --- Cert-manager --- #
 
 resource "kubernetes_namespace" "cert_manager" {
+  count = var.create_cert_manager ? 1 : 0
+
   metadata {
     labels = {
       name = var.cert_manager_namespace
@@ -184,6 +199,8 @@ resource "kubernetes_namespace" "cert_manager" {
 }
 
 resource "helm_release" "cert_manager" {
+  count = var.create_cert_manager ? 1 : 0
+
   name             = "cert-manager"
   repository       = "https://charts.jetstack.io"
   chart            = "cert-manager"
@@ -200,14 +217,14 @@ resource "helm_release" "cert_manager" {
     jsonencode({
       serviceAccount = {
         annotations = {
-          "eks.amazonaws.com/role-arn" = aws_iam_role.cert_manager.arn
+          "eks.amazonaws.com/role-arn" = aws_iam_role.cert_manager[0].arn
         }
         create = true
         name   = var.cert_manager_sa
       }
     })
   ]
-  depends_on = [kubernetes_namespace.external_dns]
+  depends_on = [kubernetes_namespace.external_dns[0]]
 }
 
 # --- Gitlab --- #
@@ -217,7 +234,7 @@ resource "tls_private_key" "flux_key" {
 }
 
 resource "gitlab_deploy_key" "this" {
-  project  = var.dk_gitlab_project
+  project  = var.flux_dk_gitlab_project
   title    = "${var.env}-flux-token"
   key      = tls_private_key.flux_key.public_key_openssh
   can_push = true
@@ -228,7 +245,7 @@ resource "flux_bootstrap_git" "this" {
   depends_on = [gitlab_deploy_key.this]
 
   embedded_manifests = true
-  path               = var.cluster_path
+  path               = var.flux_cluster_path
 
   components = [
     "source-controller",

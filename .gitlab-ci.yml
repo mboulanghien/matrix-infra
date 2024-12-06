@@ -27,83 +27,82 @@ terragrunt-validate:
       when: never
     - when: always
 
-terragrunt-plan:
+plan-staging:
   stage: plan
-  image: $TERRAGRUNT_IMAGE
-  cache:
-    key: "$CI_COMMIT_REF_SLUG-terragrunt"
-    paths:
-      - infrastructure-live/.terraform/modules
-      - infrastructure-live/.terraform/providers
   script:
-    - cd $ENV_PATH
-    - terragrunt run-all init
-    - terragrunt run-all plan -out=$CI_PROJECT_DIR/matrix-infra.tfplan
-  artifacts:
-    paths:
-      - $CI_PROJECT_DIR/matrix-infra.tfplan
-    expire_in: 24 hour
+    - terragrunt run-all plan --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "main"'
       changes:
-        - infrastructure-live/staging/**/*
-      variables:
-        ENV_PATH: "infrastructure-live/staging"
-    - if: $CI_COMMIT_BRANCH == "main"
+        - infrastructure-live/_envcommon
+        - infrastructure-live/eu-west-3/staging
+
+plan-production:
+  stage: plan
+  script:
+    - terragrunt run-all plan --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "main"'
       changes:
-        - infrastructure-live/prod/**/*
-      variables:
-        ENV_PATH: "infrastructure-live/prod"
-      
-terragrunt-apply:
+        - infrastructure-live/_envcommon
+        - infrastructure-live/eu-west-3/prod
+
+apply-staging:
   stage: apply
   image: $TERRAGRUNT_IMAGE
   script:
-    - terragrunt -version
-    - cd $ENV_PATH
-    - terragrunt run-all init
-    - terragrunt run-all apply
+    - terragrunt run-all apply --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
   needs:
-    - terragrunt-plan
+    - plan-staging
   when: manual
   environment:
-    name: $ENV_NAME
+    name: staging
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "main"'
       changes:
-        - infrastructure-live/staging/**/*
-      variables:
-        ENV_PATH: "infrastructure-live/staging"
-        ENV_NAME: "staging"
-    - if: $CI_COMMIT_BRANCH == "main"
-      changes:
-        - infrastructure-live/prod/**/*
-      variables:
-        ENV_PATH: "infrastructure-live/prod"
-        ENV_NAME: "prod"
+        - infrastructure-live/_envcommon
+        - infrastructure-live/eu-west-3/staging
 
-terragrunt-destroy:
-  stage: destroy
+apply-production:
+  stage: apply
   image: $TERRAGRUNT_IMAGE
   script:
-    - cd $ENV_PATH
-    - terragrunt run-all init
-    - terragrunt run-all destroy -auto-approve
+    - terragrunt run-all apply --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
   needs:
-    - terragrunt-apply
+    - plan-production
   when: manual
   environment:
-    name: $ENV_NAME
+    name: production
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_MESSAGE =~ /chore\(release\)/'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "main"'
       changes:
-        - infrastructure-live/staging/**/*
-      variables:
-        ENV_PATH: "infrastructure-live/staging"
-        ENV_NAME: "staging"
-    - if: $CI_COMMIT_BRANCH == "main"
-      changes:
-        - infrastructure-live/prod/**/*
-      variables:
-        ENV_PATH: "infrastructure-live/prod"
-        ENV_NAME: "prod"
+        - infrastructure-live/_envcommon
+        - infrastructure-live/eu-west-3/prod
+
+destroy-staging:
+  stage: destroy
+  script:
+    - terragrunt run-all destroy --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/staging
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  when: manual
+  environment:
+    name: staging
+
+destroy-prod:
+  stage: destroy
+  script:
+    - terragrunt run-all destroy --auto-approve --terragrunt-working-dir=infrastructure-live/eu-west-3/prod
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  when: manual
+  environment:
+    name: production

@@ -15,13 +15,13 @@ variable "eks_version" {
 
 variable "desired_size" {
   description = "Desired number of worker nodes in private subnet"
-  default     = 2
+  default     = 3
   type        = number
 }
 
 variable "max_size" {
   description = "Maximum number of worker nodes in private subnet."
-  default     = 4
+  default     = 6
   type        = number
 }
 
@@ -40,7 +40,7 @@ variable "capacity_type" {
 variable "instance_types" {
   description = "Set of instance types associated with the EKS Node Group."
   type        = list(string)
-  default     = ["t2.medium"]
+  default     = ["t3a.medium"]
 }
 
 variable "private_subnets_eks_id" {
@@ -54,6 +54,12 @@ variable "vpc_cidr_block" {
 }
 
 # --- Elastic File System --- #
+variable "create_efs" {
+  description = "Create EFS CSI Driver"
+  type        = bool
+  default     = true
+}
+
 variable "efs_csi_driver_namespace" {
   description = "EFS CSI Driver namespace"
   type        = string
@@ -82,6 +88,12 @@ variable "zone_b_mount_target_id" {
 }
 
 # --- External Secrets Operator --- #
+variable "create_eso" {
+  description = "Create External Secrets Operator"
+  type        = bool
+  default     = true
+}
+
 variable "eso_namespace" {
   description = "External Secrets Operator namespace"
   type        = string
@@ -95,6 +107,12 @@ variable "eso_sa" {
 }
 
 # --- External DNS --- #
+variable "create_edns" {
+  description = "Create External DNS Operator"
+  type        = bool
+  default     = true
+}
+
 variable "edns_namespace" {
   description = "External DNS namespace"
   type        = string
@@ -108,6 +126,12 @@ variable "edns_sa" {
 }
 
 # --- Cert-manager --- #
+variable "create_cert_manager" {
+  description = "Create Cert Manager"
+  type        = bool
+  default     = true
+}
+
 variable "cert_manager_namespace" {
   description = "Cert-manager namespace"
   type        = string
@@ -121,20 +145,20 @@ variable "cert_manager_sa" {
 }
 
 # --- Flux --- #
-variable "git_repository_url" {
+variable "flux_git_repository_url" {
   description = "Default git repository URL to watch"
   type        = string
   default     = "ssh://git@gitlab.com/matrix7742243/matrix-platform.git"
 }
 
-variable "cluster_path" {
+variable "flux_cluster_path" {
   description = "Default path to sync"
   type        = string
   default     = "clusters/production"
 }
 
 # --- Gitlab --- #:
-variable "dk_gitlab_project" {
+variable "flux_dk_gitlab_project" {
   description = "The GitLab project in which deploy key must be created"
   sensitive   = true
   type        = string

@@ -21,7 +21,7 @@ resource "aws_kms_key" "eks_etcd_encryption" {
 }
 
 resource "aws_kms_alias" "eks_etcd_alias" {
-  name          = "alias/eks-etcd-key-encryption"
+  name          = "alias/${var.env}-eks-etcd-key-encryption"
   target_key_id = aws_kms_key.eks_etcd_encryption.id
 }
 
@@ -43,7 +43,7 @@ resource "aws_iam_role" "eks_role_key" {
 }
 
 resource "aws_iam_policy" "eks_kms_policy" {
-  name        = "eks-kms-policy"
+  name        = "${var.env}-eks-kms-policy"
   description = "Policy to allow EKS to use the KMS key for encryption"
   policy = jsonencode({
     Version = "2012-10-17"
@@ -64,7 +64,7 @@ resource "aws_iam_policy" "eks_kms_policy" {
 }
 
 resource "aws_iam_policy_attachment" "eks_kms_policy_attachment" {
-  name       = "eks-kms-policy-attachment"
+  name       = "${var.env}-eks-kms-policy-attachment"
   policy_arn = aws_iam_policy.eks_kms_policy.arn
   roles      = [aws_iam_role.eks_role_key.name]
 }

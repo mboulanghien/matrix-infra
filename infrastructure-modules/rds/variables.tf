@@ -4,6 +4,11 @@ variable "env" {
 }
 
 # --- Cluster --- #
+variable "create_replica" {
+  type    = bool
+  default = true
+}
+
 variable "vpc_id" {
   type    = string
   default = ""
@@ -21,7 +26,7 @@ variable "master_username" {
 
 variable "instance_class" {
   type    = string
-  default = "db.t3.small"
+  default = "db.t4g.small"
 }
 
 variable "deletion_protection" {
@@ -57,11 +62,6 @@ variable "lambda_zip_file" {
   type        = string
 }
 
-variable "psycopg2_zip_file" {
-  description = "File path to the Psycopg2 dependency ZIP file"
-  type        = string
-}
-
 variable "lambda_handler" {
   description = "Lambda function handler"
   type        = string
@@ -71,5 +71,5 @@ variable "lambda_handler" {
 variable "lambda_runtime" {
   description = "Runtime"
   type        = string
-  default     = "python3.8"
+  default     = "python3.11"
 }

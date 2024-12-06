@@ -29,7 +29,7 @@ resource "aws_secretsmanager_secret_version" "rds_credentials" {
   })
 }
 
-resource "aws_secretsmanager_secret" "rds_proxy_endpoint" {
+resource "aws_secretsmanager_secret" "rds_instance_endpoint" {
   description             = "RDS Database endpoint"
   name                    = "${var.env}/rds-endpoint"
   recovery_window_in_days = 0
@@ -41,8 +41,8 @@ resource "aws_secretsmanager_secret" "rds_proxy_endpoint" {
   }
 }
 
-resource "aws_secretsmanager_secret_version" "rds_proxy_endpoint" {
-  secret_id = aws_secretsmanager_secret.rds_proxy_endpoint.id
+resource "aws_secretsmanager_secret_version" "rds_instance_endpoint" {
+  secret_id = aws_secretsmanager_secret.rds_instance_endpoint.id
   secret_string = jsonencode({
     endpoint = aws_db_instance.main.address
   })
