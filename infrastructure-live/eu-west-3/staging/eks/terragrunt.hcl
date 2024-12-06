@@ -10,9 +10,12 @@ include "envcommon" {
 }
 
 inputs = {
-  flux_cluster_path="clusters/staging"
+  flux_cluster_path = "clusters/staging"
+  desired_size = 2
+  instance_types = ["t3a.large"]
+  capacity_type = "SPOT"
 }
 
 terraform {
-  source = "${include.envcommon.locals.base_source_url}?ref=1.0.0"
+  source = "${include.envcommon.locals.base_source_url}?ref=main"
 }
