@@ -15,13 +15,13 @@ variable "eks_version" {
 
 variable "desired_size" {
   description = "Desired number of worker nodes in private subnet"
-  default     = 3
+  default     = 2
   type        = number
 }
 
 variable "max_size" {
   description = "Maximum number of worker nodes in private subnet."
-  default     = 6
+  default     = 4
   type        = number
 }
 
@@ -40,7 +40,7 @@ variable "capacity_type" {
 variable "instance_types" {
   description = "Set of instance types associated with the EKS Node Group."
   type        = list(string)
-  default     = ["t3a.medium"]
+  default     = ["t3a.large"]
 }
 
 variable "private_subnets_eks_id" {
