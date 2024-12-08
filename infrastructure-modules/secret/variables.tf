@@ -1,23 +1,23 @@
 variable "env" {
-  description = "Environment name"
+  description = "The name of the environment (e.g., 'dev', 'staging', 'prod')."
   type        = string
 }
 
 # --- Password ---
 variable "password_length" {
-  description = "Password length"
+  description = "The length of the password to be generated for the secret."
   type        = number
   default     = 20
 }
 
 # --- Secret ---
 variable "description" {
-  description = "Description of the new secret."
+  description = "A description of the secret to help identify its purpose in AWS Secrets Manager."
   type        = string
 }
 
 variable "name" {
-  description = "Name of the new secret."
+  description = "The name of the new secret to be created in AWS Secrets Manager."
   type        = string
 }
 
@@ -30,29 +30,29 @@ variable "recovery_window_in_days" {
 # --- Rotation ---
 
 variable "needrotation" {
-  description = "Do the secret need to be rotated ?"
+  description = "Indicates whether the secret requires automatic rotation."
   type        = bool
   default     = false
 }
 
 variable "rotation_interval" {
-  description = "The rotation interval of the new secret"
+  description = "The rotation interval, in days, for the secret. This defines how often the secret is rotated."
   type        = number
   default     = 7
 }
 
 variable "lambda_zip_file" {
-  description = "File path to the lambda function ZIP file"
+  description = "The file path to the ZIP file containing the Lambda function used for secret rotation."
   type        = string
 }
 
 variable "lambda_handler" {
-  description = "Lmabda function handler"
+  description = "The handler function in the Lambda function ZIP file that will be executed for secret rotation (e.g., 'rotate.lambda_handler')."
   type        = string
 }
 
 variable "lambda_runtime" {
-  description = "Runtime"
+  description = "The runtime environment for the Lambda function (e.g., 'python3.11')."
   type        = string
 }
 

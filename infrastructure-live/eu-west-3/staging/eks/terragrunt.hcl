@@ -10,7 +10,9 @@ include "envcommon" {
 }
 
 inputs = {
+  flux_git_repository_url="ssh://git@gitlab.com/matrix7742243/matrix-platform.git"
   flux_cluster_path = "clusters/staging"
+  flux_dk_gitlab_project="matrix7742243/matrix-platform"
   desired_size = 2
   instance_types = ["t3a.large"]
   capacity_type = "SPOT"
