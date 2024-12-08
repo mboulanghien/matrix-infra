@@ -1,166 +1,164 @@
 variable "env" {
-  description = "Environment name"
+  description = "The name of the environment (e.g., 'dev', 'staging', 'prod')."
   type        = string
 }
 
 variable "vpc_id" {
-  type = string
+  description = "The ID of the VPC where the resources will be deployed."
+  type        = string
 }
 
 variable "eks_version" {
-  description = "EKS version"
+  description = "The Kubernetes version for the EKS cluster."
   default     = "1.31"
   type        = string
 }
 
 variable "desired_size" {
-  description = "Desired number of worker nodes in private subnet"
+  description = "The desired number of worker nodes in the private subnet of the EKS cluster."
   default     = 2
   type        = number
 }
 
 variable "max_size" {
-  description = "Maximum number of worker nodes in private subnet."
+  description = "The maximum number of worker nodes allowed in the private subnet of the EKS cluster."
   default     = 4
   type        = number
 }
 
 variable "min_size" {
-  description = "Minimum number of worker nodes in private subnet."
+  description = "The minimum number of worker nodes required in the private subnet of the EKS cluster."
   default     = 2
   type        = number
 }
 
 variable "capacity_type" {
-  description = "Type of capacity associated with the EKS Node Group"
+  description = "The type of capacity for the EKS Node Group (e.g., 'ON_DEMAND', 'SPOT')."
   default     = "ON_DEMAND"
   type        = string
 }
 
 variable "instance_types" {
-  description = "Set of instance types associated with the EKS Node Group."
+  description = "A list of instance types to be used for the EKS Node Group."
   type        = list(string)
   default     = ["t3a.large"]
 }
 
 variable "private_subnets_eks_id" {
-  description = "Set of eks subnets ids."
+  description = "A list of private subnet IDs to be used for the EKS cluster deployment."
   type        = list(string)
 }
 
 variable "vpc_cidr_block" {
-  description = "CIDR (Classless Inter-Domain Routing)"
+  description = "The CIDR block associated with the VPC (e.g., '10.0.0.0/16')."
   type        = string
 }
 
 # --- Elastic File System --- #
 variable "create_efs" {
-  description = "Create EFS CSI Driver"
+  description = "Flag to determine whether to create an EFS CSI Driver."
   type        = bool
   default     = true
 }
 
 variable "efs_csi_driver_namespace" {
-  description = "EFS CSI Driver namespace"
+  description = "The Kubernetes namespace in which the EFS CSI Driver will be deployed."
   type        = string
   default     = "matrix"
 }
 
 variable "efs_csi_driver_sa" {
-  description = "Service account name for csi driver"
+  description = "The name of the service account for the EFS CSI Driver."
   type        = string
   default     = "efs-csi-controller-sa"
 }
 
 variable "aws_efs_file_system_id" {
-  description = "Main EFS filesystem ID"
+  description = "The ID of the main Elastic File System (EFS) to be used in the EKS cluster."
   type        = string
 }
 
 variable "zone_a_mount_target_id" {
-  description = "Zone A EFS mount target ID"
+  description = "The ID of the EFS mount target in Availability Zone A."
   type        = string
 }
 
 variable "zone_b_mount_target_id" {
-  description = "Zone B EFS mount target ID"
+  description = "The ID of the EFS mount target in Availability Zone B."
   type        = string
 }
 
 # --- External Secrets Operator --- #
 variable "create_eso" {
-  description = "Create External Secrets Operator"
+  description = "Flag to determine whether to create the External Secrets Operator."
   type        = bool
   default     = true
 }
 
 variable "eso_namespace" {
-  description = "External Secrets Operator namespace"
+  description = "The Kubernetes namespace for the External Secrets Operator."
   type        = string
   default     = "external-secrets"
 }
 
 variable "eso_sa" {
-  description = "Default service account name for External Secret Operator"
+  description = "The name of the service account for the External Secrets Operator."
   type        = string
   default     = "external-secrets"
 }
 
 # --- External DNS --- #
 variable "create_edns" {
-  description = "Create External DNS Operator"
+  description = "Flag to determine whether to create the External DNS Operator."
   type        = bool
   default     = true
 }
 
 variable "edns_namespace" {
-  description = "External DNS namespace"
+  description = "The Kubernetes namespace for the External DNS Operator."
   type        = string
   default     = "external-dns"
 }
 
 variable "edns_sa" {
-  description = "Default service account name for External DNS"
+  description = "The name of the service account for the External DNS Operator."
   type        = string
   default     = "external-dns-sa"
 }
 
 # --- Cert-manager --- #
 variable "create_cert_manager" {
-  description = "Create Cert Manager"
+  description = "Flag to determine whether to create Cert Manager for managing TLS certificates."
   type        = bool
   default     = true
 }
 
 variable "cert_manager_namespace" {
-  description = "Cert-manager namespace"
+  description = "The Kubernetes namespace for Cert Manager."
   type        = string
   default     = "cert-manager"
 }
 
 variable "cert_manager_sa" {
-  description = "Default service account name for Cert-manager"
+  description = "The name of the service account for Cert Manager."
   type        = string
   default     = "cert-manager-sa"
 }
 
 # --- Flux --- #
 variable "flux_git_repository_url" {
-  description = "Default git repository URL to watch"
+  description = "The Git repository URL that Flux will watch for configuration updates."
   type        = string
-  default     = "ssh://git@gitlab.com/matrix7742243/matrix-platform.git"
 }
 
 variable "flux_cluster_path" {
-  description = "Default path to sync"
+  description = "The path in the Git repository where Flux will sync cluster configurations."
   type        = string
-  default     = "clusters/production"
 }
 
 # --- Gitlab --- #:
 variable "flux_dk_gitlab_project" {
-  description = "The GitLab project in which deploy key must be created"
+  description = "The GitLab project in which the deploy key for Flux must be created."
   sensitive   = true
   type        = string
-  default     = "matrix7742243/matrix-platform"
 }

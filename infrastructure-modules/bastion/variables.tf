@@ -1,5 +1,5 @@
 variable "env" {
-  description = "Environment name"
+  description = "The name of the environment (e.g., 'dev', 'staging', 'prod')."
   type        = string
 }
 
@@ -9,7 +9,8 @@ variable "ssm_instance_type" {
 }
 
 variable "vpc_id" {
-  type = string
+  description = "The ID of the VPC where the resources will be deployed."
+  type        = string
 }
 
 variable "public_subnets_id" {

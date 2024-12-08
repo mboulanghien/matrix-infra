@@ -1,30 +1,9 @@
-[![Pipeline status](https://gitlab.com/matrix7742243/matrix-infra/badges/main/pipeline.svg)](https://gitlab.com/matrix7742243/matrix-infra/-/pipelines) [![Last release](https://gitlab.com/matrix7742243/matrix-infra/badges/main/pipeline.svg)](https://gitlab.com/matrix7742243/matrix-infra/-/releases)
+![Gitlab Pipeline Status](https://img.shields.io/gitlab/pipeline-status/matrix7742243%2Fmatrix-infra?style=for-the-badge&label=Pipeline)
+![GitLab Release](https://img.shields.io/gitlab/v/release/matrix7742243%2Fmatrix-infra?style=for-the-badge)
+![GitLab Last Commit](https://img.shields.io/gitlab/last-commit/matrix7742243%2Fmatrix-infra?style=for-the-badge)
+![GitLab Contributors](https://img.shields.io/gitlab/contributors/matrix7742243%2Fmatrix-infra?style=for-the-badge)
 
-Ce projet utilise [Terragrunt](https://terragrunt.gruntwork.io/) pour gérer une infrastructure cloud sur AWS avec des modules réutilisables. sur trois environnements différents. Les modules Terraform sont organisés pour être réutilisables, tandis que Terragrunt centralise la configuration, les variables et les backends pour chaque environnement : 
-
-```bash
-├── assets
-│   └── rotate_secret.zip
-├── commitlint.config.js
-├── infrastructure-live
-│   ├── backend.tf
-│   ├── dev
-│   ├── production
-│   ├── provider.tf
-│   ├── staging
-│   ├── terragrunt.hcl
-│   └── versions.tf
-├── infrastructure-modules
-│   ├── eks
-│   ├── iam
-│   ├── rds
-│   ├── s3
-│   ├── secret
-│   └── vpc
-├── package.json
-├── package-lock.json
-└── README.md
-```
+Ce projet utilise [Terragrunt](https://terragrunt.gruntwork.io/) pour gérer et déployer une infrastructure cloud sur AWS avec des modules réutilisables. sur trois environnements différents. Les modules Terraform sont organisés pour être réutilisables, tandis que Terragrunt centralise la configuration, les variables et les backends pour chaque environnement.
 
 ## 📢 Prérequis
 
@@ -53,7 +32,7 @@ Une liste d'[extensions recommandées](https://code.visualstudio.com/docs/editor
 
 ## 💻 Contributions
 
-Ce projet utilise **Commitlint** et **Commitizen** pour standardiser les messages de commit. Voici les règles à suivre :
+Ce projet utilise **Commitlint** et **Commitizen** pour standardiser les messages de commit.
 
 ### Commitlint
 
@@ -71,21 +50,6 @@ Utilisez **Commitizen** pour générer vos messages de commit. Cela garantit que
 ```bash
 npm run commit
 ```
-
-### Gestion des versions avec Semantic Release
-
-Semantic Release est utilisée pour automatiser la gestion des versions de l'infrastructure. Cela permet de :
-
-- Générer des changelogs automatiquement à chaque nouvelle version.
-- Déterminer automatiquement la version (major, minor, patch) en fonction des commits.
-- Publier la nouvelle version sur Gitlab.
-
-Les règles appliquées sont : 
-- Commit de type "feat" : Augmente la version mineure (par exemple, 1.2.0 → 1.3.0).
-- Commit de type "fix" : Augmente la version patch (par exemple, 1.3.0 → 1.3.1).
-- Commit de type "BREAKING CHANGE" : Augmente la version majeure (par exemple, 1.3.1 → 2.0.0).
-
-Le versionnement et la gestion des releases seront automatisés lors du merge dans les branches staging et production.
 
 ## 👀 Commandes utiles
 - Installation des dépendances : 
@@ -123,6 +87,55 @@ terragrunt run-all <command> # Appliquer une commande Terraform sur plusieurs co
 terragrunt run-all destroy # Détruire toutes les ressources appliquées dans les dossiers sous le répertoire d'exécution 
 ```
 
+## 📒 Structure
+
+La structure du projet suit les principales [recommandations de GruntWork](https://docs.gruntwork.io/2.0/docs/overview/concepts/infrastructure-live/). Bien qu'il soit préconisé de séparer l'implémentation des modules Terraform de leur utilisation dans des dépôts différents, ils sont ici séparés dans des dossiers différents en première approche.
+
+```bash
+├── assets # Contenus statiques
+├── ci # Scripts CI/CD
+├── helpers # Scripts développeurs
+├── infrastructure-live # Déploiement des modules Terrraform : séparation par environnement
+├── infrastructure-modules # Modules Terraform
+├── CHANGELOG.md
+├── commitlint.config.js
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+### Gestion des environnements
+
+Ce projet adopte une [gestion des environnements par dossier](https://blog.gruntwork.io/how-to-manage-multiple-environments-with-terraform-using-terragrunt-2c3e32fc60a8) plutôt que par branche, comme le [recommande Terragrunt](https://github.com/orgs/gruntwork-io/discussions/765). Cette approche a un impact direct sur le flux d'intégration et déploiement continu détaillé dans le prochain paragraphe.
+
+### Gestion des versions
+
+#### Semantic Release
+
+[Semantic Release](https://github.com/semantic-release/semantic-release) est utilisée pour automatiser la gestion des versions des modules :
+
+- Générer des changelogs automatiquement à chaque nouvelle version des. modules
+- Déterminer automatiquement la version (major, minor, patch) en fonction des commits.
+- Publier la nouvelle version sur Gitlab.
+
+Les règles appliquées sont : 
+- Commit de type "feat" : Augmente la version mineure (par exemple, 1.2.0 → 1.3.0).
+- Commit de type "fix" : Augmente la version patch (par exemple, 1.3.0 → 1.3.1).
+- Commit de type "BREAKING CHANGE" : Augmente la version majeure (par exemple, 1.3.1 → 2.0.0).
+
+Le versionnement et la gestion des releases sont automatisés lors du merge dans la branche `main`, lorsqu'un changement est apporté aux modules.
+
+#### Upgrades
+
+Plusieurs types de sources peuvent être spécifiées par Terraform pour référencer un module. Les sources des modules sont ici définies par des [sources Git auxquelles sont spécifiées une révision fixe](https://developer.hashicorp.com/terraform/language/modules/sources#selecting-a-revision) avec l'argument `ref` : 
+
+```h
+terraform {
+  source = "${include.envcommon.locals.base_source_url}?ref=1.0.1"
+}
+```
+
+Cet argument peut référencer divers types de révisions Git, tels qu'une branche, un commit identifié par son hash (SHA-1, complet ou abrégé) ou un tag. Cette approche nous permet de verrouiller précisément la version du module utilisée dans un environnement donné, garantissant ainsi une cohérence entre les déploiements.
 
 ## 🦊 CI/CD
 
@@ -140,20 +153,28 @@ terragrunt run-all destroy # Détruire toutes les ressources appliquées dans le
 
 ### Workflow
 
-- Chaque push délenche les étapes `check` et `validate`.
-- L'étape `plan` est manuelle pour les branches `main` et `staging`, automatique pour la branche `production`.
-- Les étapes `apply` et `destroy` sont systématiquement manuelles.
-- La release n'est préparée qu'après merge request de la branche `staging` sur la branche `production`. Dans ce cas : 
-    - Les étapes d'analyse statique sont exécutées.
-    - La prochaine version est déterminée par `semantic-release`, et la branche `production` est taguée par ce numéro de version.
-    - Le tag déclenche la suite du pipeline : `plan` et `apply`.
+Ce projet adopte une [gestion des environnements par dossier](https://blog.gruntwork.io/how-to-manage-multiple-environments-with-terraform-using-terragrunt-2c3e32fc60a8). On peut différencier le développement des modules de leur configuration sur les différents environnements.
 
-### Helper
+#### Modules
 
-Sur les environnements de développement, on peut utiliser le script `helpers/check.sh` pour simuler les différentes étapes de validation statique du code- du pipeline et s'assurer que nos modifications sont conformes.
+- Chaque nouvelle fonctionnalité ou correction doit être ouverte sur une branche `feature` ou `fix`.
+- Une MR (Merge Request) doit être ouverte avant de fusionner les modifications sur la branche `main`.
+- Après validation de la MR, la branche de développement est fusionnée sur `main`, ce qui délenche l'exécution de `semantic-release` dans le pipeline. Une nouvelle version des modules est publiée, la branche `main` est taguée.
 
-Ultérieurement, des hooks Git pourraient éventuellement être utilisés pour automatiser ces vérifications sur les environnements de développement.
+A ce stade, aucun des environnements n'est impacté, en-dehors des étapes de test. Le paragraphe suivant décrit les étapes permettant d'utiliser une nouvelle version d'un module dans un environnement particulier.
 
+#### Live
+
+- Chaque nouvelle fonctionnalité ou modification (ex: utiliser la nouvelle version d'un module) doit être ouverte sur une branche `feature` ou `fix`.
+- Chaque nouvelle fonctionnalité ou modification doit d'abord être promue sur l'environnement `staging` et ne doit donc concerner que le dossier `staging` correspondant.
+- Une MR (Merge Request) doit être ouverte avant de fusionner les modifications sur la branche `main`.
+- Après validation de la MR, la branche de développement est fusionnée sur `main`, ce qui déclenche l'exécution de la planification des changements Terraform, leur application (manuelle) et leur éventuelle destruction (manuelle).
+
+Lorsque tous les changements sont validés sur le premier environnement, ils peuvent être promus sur l'environnement de production en suivant les mêmes étapes.
+
+### Helpers
+
+Sur les environnements de développement, on peut utiliser le script `helpers/check.sh` pour simuler les différentes étapes de validation statique du code exécutées par le pipeline et s'assurer que nos modifications sont conformes. Ultérieurement, des hooks Git pourraient éventuellement être utilisés pour automatiser ces vérifications sur les environnements de développement.
 
 ## 💾 Remote state
 
@@ -163,41 +184,17 @@ Afin d'éviter de devoir réécrire la même configuration de ce backend dans ch
 
 ## 📂 Modules Terraform
 
-### VPC
+Chaque module Terraform est documenté de façon séparée par un `README.md` à sa racine :
 
-Le module `vpc` se propose d'approvisionner : 
-- Un VPC
-- Des sous-réseaux répartis sur deux zones de disponibilités (AZ) :
-    - Deux sous-réseaux publics et une table de routage associée permettant de diriger le trafic sortant vers une [Internet Gateway](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html)
-    - Quatre sous-réseaux privés (eks + db) et deux tables de routage associées (une par zone de disponibilité) permettant de drigier le trafic sortant ver une NAT Gateway.
-- Une Internet Gateway
-- Deux NAT Gateway (une par AZ sur chaque sous-réseau public) auxquelles sont associées une adresse [IP élastique](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html)
-- Un [VPC Endpoint](https://docs.aws.amazon.com/whitepapers/latest/aws-privatelink/what-are-vpc-endpoints.html)
+- [Module VPC](infrastructure-modules/vpc/README.md)
+- [Module EKS](infrastructure-modules/eks/README.md)
+- [Module EFS](infrastructure-modules/efs/README.md)
+- [Module RDS](infrastructure-modules/rds/README.md)
+- [Module Bastion](infrastructure-modules/bastion/README.md)
 
-### RDS Aurora
+La documentation de chaque module peut être générée, si besoin, en s'appuyant sur [terraform docs](https://terraform-docs.io/) depuis la racine du module : 
 
-Ce module Terraform configure un cluster Amazon Aurora PostgreSQL avec une gestion automatique des secrets, un [proxy RDS](https://aws.amazon.com/fr/rds/proxy/) pour la gestion des connexions, et une configuration du contrôle des accès réseau : 
+```bash
+docker run --rm --volume "$(pwd):/terraform-docs" -u $(id -u) quay.io/terraform-docs/terraform-docs:0.19.0 markdown --output-file README.md --output-mode inject --hide requirements --hide modules /terraform-docs
+```
 
-- Cluster Aurora PostgreSQL (`aws_rds_cluster`) : 
-    - Sauvegarde et récupération automatique (fenêtre de sauvegarde personnalisée).
-    - Mot de passe du compte administrateur géré automatiquement par AWS Secrets Manager.
-    - Options de haute disponibilité via la configuration des zones de disponibilité.
-    - Instances RDS de type writer et reader.
-
-- Rôle IAM (`aws_iam_role` et `aws_iam_role_policy_attachment`) créé pour autoriser le proxy RDS à lire et mettre à jour les secrets dans AWS Secrets Manager.
-
-- Security Groups :
-    - Aurora Security Group (`aws_security_group.aurora_sg`) : limite l'accès direct au cluster Aurora en autorisant uniquement les connexions depuis le proxy.
-
-### Secret
-
-Ce module Terraform crée et gère des secrets dans [AWS Secrets Manager](https://aws.amazon.com/fr/secrets-manager/) :
-
-- Génération du mot de passe : le module crée un mot de passe aléatoire à l’aide de random_password, avec des options de personnalisation telles que la longueur (password_length).
-- Création du secret : un secret est créé (`aws_secretsmanager_secret`) et initialisé avec le mot de passe généré.
-- Versionnage : une version du secret est ajoutée (`aws_secretsmanager_secret_version`) ; elle stocke le mot de passe généré sous la clé password.
-- Rotation automatique : si elle est activée (`needrotation = true`), le module crée une fonction Lambda pour gérer la rotation du secret. Cette dernière est configurée pour se déclencher automatiquement selon un intervalle défini.
-
-> 💬 **Note importante**  
-> - Les secrets dont Terraform a besoin pour créer des ressources sont stockées en clair dans le state file de Terraform. Il faut donc considérer ce state file entier comme une donnée sensible à chiffrer, et dont il faut contrôler l'accès.
-> - Privilégier l'utilisation de secrets entièrement managés par aws lorsque c'est possible et proposé par un service, ce qui facilité la gestion des rotations.

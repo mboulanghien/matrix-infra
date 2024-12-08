@@ -1,5 +1,5 @@
 resource "aws_efs_file_system" "main" {
-  creation_token = "${var.env}-eks"
+  creation_token = "${var.env}-efs"
 
   performance_mode = "generalPurpose"
   throughput_mode  = "bursting"
