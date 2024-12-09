@@ -5,7 +5,7 @@ include "root" {
 
 # Include the envcommon configuration for the component.
 include "envcommon" {
-  path = "${dirname(find_in_parent_folders("root.hcl"))}/_envcommon/monitoring.hcl"
+  path = "${dirname(find_in_parent_folders("root.hcl"))}/_envcommon/s3.hcl"
   expose = true
 }
 

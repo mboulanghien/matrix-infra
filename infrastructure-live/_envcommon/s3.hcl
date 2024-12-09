@@ -8,7 +8,7 @@ locals {
   region = local.region_vars.locals.aws_region
 
   # Expose the base source URL so different versions of the module can be deployed in different environments.
-  base_source_url = "git::https://gitlab.com/matrix7742243/matrix-infra.git//infrastructure-modules/monitoring"
+  base_source_url = "git::https://gitlab.com/matrix7742243/matrix-infra.git//infrastructure-modules/s3"
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -17,15 +17,6 @@ locals {
 # environments.
 # ---------------------------------------------------------------------------------------------------------------------
 
-dependency "eks" {
-  config_path = "${get_terragrunt_dir()}/../eks"
-  
-  mock_outputs = {
-    eks_main_name = "eks-cluster"
-  }
-}
-
 inputs = {
   env = local.env
-  eks_main_name = dependency.eks.outputs.eks_main_name
 }

@@ -162,3 +162,16 @@ variable "flux_dk_gitlab_project" {
   sensitive   = true
   type        = string
 }
+
+# --- Thanos --- #:
+variable "thanos_namespace" {
+  description = "Thanos namespace"
+  type        = string
+  default     = "monitoring"
+}
+
+variable "thanos_sa" {
+  description = "Service account name for Thanos"
+  type        = string
+  default     = "thanos-sa"
+}
