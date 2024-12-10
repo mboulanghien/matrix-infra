@@ -19,5 +19,5 @@ inputs = {
 }
 
 terraform {
-  source = "${include.envcommon.locals.base_source_url}?ref=1.0.1"
+  source = "../../../../infrastructure-modules/eks/"
 }
