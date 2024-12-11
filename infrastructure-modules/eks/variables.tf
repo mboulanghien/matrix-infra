@@ -164,14 +164,19 @@ variable "flux_dk_gitlab_project" {
 }
 
 # --- Thanos --- #:
-variable "thanos_namespace" {
-  description = "Thanos namespace"
-  type        = string
-  default     = "monitoring"
-}
-
 variable "thanos_sa" {
   description = "Service account name for Thanos"
   type        = string
   default     = "thanos-sa"
+}
+
+variable "aws_s3_bucket_thanos_metrics_matrix_id" {
+  description = "The ID of the created S3 for Thanos in AWS."
+  type = string
+}
+
+variable "create_thanos_namespace" {
+  description = "Flag to determine whether to create the Thanos namespace."
+  default = true
+  type = bool
 }

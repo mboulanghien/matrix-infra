@@ -261,10 +261,20 @@ resource "flux_bootstrap_git" "this" {
 }
 
 # --- Thanos --- #
+# Création du namespace si inexistant
+resource "kubernetes_namespace" "thanos" {
+  count = var.create_thanos_namespace ? 1 : 0
+  metadata {
+    labels = {
+      name = "monitoring"
+    }
+    name = "monitoring"
+  }
+}
 resource "kubernetes_service_account" "s3_thanos_sa" {
   metadata {
     name      = var.thanos_sa
-    namespace = var.thanos_namespace
+    namespace  = kubernetes_namespace.thanos[0].metadata[0].name
     annotations = {
       "eks.amazonaws.com/role-arn" = aws_iam_role.thanos_role.arn
     }
@@ -283,8 +293,8 @@ data "aws_iam_policy_document" "thanos_bucket_access" {
       "s3:ListBucket"
     ]
     resources = [
-      "arn:aws:s3:::${aws_s3_bucket.thanos_metrics_matrix.id}",
-      "arn:aws:s3:::${aws_s3_bucket.thanos_metrics_matrix.id}/*"
+      "arn:aws:s3:::${var.aws_s3_bucket_thanos_metrics_matrix_id}",
+      "arn:aws:s3:::${var.aws_s3_bucket_thanos_metrics_matrix_id}/*"
     ]
   }
 }
@@ -306,7 +316,10 @@ resource "aws_iam_role" "thanos_role" {
         Principal = {
           Service = "pods.eks.amazonaws.com"
         }
-        Action = "sts:AssumeRole"
+        Action = [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ]
       }
     ]
   })
@@ -320,7 +333,7 @@ resource "aws_iam_role_policy_attachment" "thanos_policy_attachment" {
 
 resource "aws_eks_pod_identity_association" "thanos_identity_role" {
   cluster_name    = "${var.env}-eks-cluster"
-  namespace       = var.thanos_namespace
+  namespace  = kubernetes_namespace.thanos[0].metadata[0].name
   service_account = var.thanos_sa
   role_arn        = aws_iam_role.thanos_role.arn
 }
