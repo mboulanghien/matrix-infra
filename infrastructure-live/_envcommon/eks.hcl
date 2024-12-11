@@ -37,6 +37,14 @@ dependency "efs" {
   }
 }
 
+dependency "s3" {
+  config_path = "${get_terragrunt_dir()}/../s3"
+  
+  mock_outputs = {
+    aws_s3_bucket_thanos_metrics_matrix_id = "thanos_metrics_matrix"
+  }
+}
+
 # --- Module invocation --- #
 inputs = {
   env = local.env
@@ -46,4 +54,5 @@ inputs = {
   aws_efs_file_system_id = dependency.efs.outputs.aws_efs_file_system_id
   zone_a_mount_target_id = dependency.efs.outputs.zone_a_mount_target_id
   zone_b_mount_target_id = dependency.efs.outputs.zone_b_mount_target_id
+  aws_s3_bucket_thanos_metrics_matrix_id = dependency.s3.outputs.aws_s3_bucket_thanos_metrics_matrix_id
 }
