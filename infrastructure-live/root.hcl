@@ -75,6 +75,10 @@ terraform {
       source  = "hashicorp/tls"
       version = ">= 4.0"
     }
+    twingate = {
+      source = "Twingate/twingate"
+      version = ">= 3.0.0"
+    }
   }
 }
 EOF
