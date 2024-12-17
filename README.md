@@ -191,6 +191,7 @@ Chaque module Terraform est documenté de façon séparée par un `README.md` à
 - [Module EFS](infrastructure-modules/efs/README.md)
 - [Module RDS](infrastructure-modules/rds/README.md)
 - [Module Bastion](infrastructure-modules/bastion/README.md)
+- [Module Twingate](infrastructure-modules/twingate/README.md)
 
 La documentation de chaque module peut être générée, si besoin, en s'appuyant sur [terraform docs](https://terraform-docs.io/) depuis la racine du module : 
 
