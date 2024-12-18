@@ -2,6 +2,12 @@
 
 📣 Description de la nouvelle version :
 
+## [1.2.0](https://gitlab.com/matrix7742243/matrix-infra/compare/1.1.0...1.2.0) (2024-12-18)
+
+### 🚀 Features
+
+* **eks:** s3 storage - loki ([d766b6e](https://gitlab.com/matrix7742243/matrix-infra/commit/d766b6e3e0418e21c0e9e1de9182c8bf066b028f))
+
 ## [1.1.0](https://gitlab.com/matrix7742243/matrix-infra/compare/1.0.1...1.1.0) (2024-12-16)
 
 ### 🦊 CI/CD
