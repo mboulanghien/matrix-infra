@@ -19,5 +19,5 @@ inputs = {
 }
 
 terraform {
-  source = "${include.envcommon.locals.base_source_url}?ref=1.1.0"
+  source = "${include.envcommon.locals.base_source_url}?ref=1.2.0"
 }
