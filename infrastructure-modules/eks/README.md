@@ -5,10 +5,6 @@
 Ce module Terraform déploie un cluster [Amazon Elastic Kubernetes Service (EKS)](https://aws.amazon.com/fr/eks/) entièrement configuré et sécurisé. Les secrets stockés sur `etcd` sont chiffrés via `encryption_config` (AWS KMS Key).
 
 <!-- BEGIN_TF_DOCS -->
-## Requirements
-
-No requirements.
-
 ## Providers
 
 | Name | Version |
@@ -31,9 +27,11 @@ No requirements.
 | [aws_eks_pod_identity_association.efs_csi_driver](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/eks_pod_identity_association) | resource |
 | [aws_eks_pod_identity_association.eso_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/eks_pod_identity_association) | resource |
 | [aws_eks_pod_identity_association.external_dns_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/eks_pod_identity_association) | resource |
+| [aws_eks_pod_identity_association.loki_storage](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/eks_pod_identity_association) | resource |
 | [aws_iam_policy.eks_cert_manager_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_policy) | resource |
 | [aws_iam_policy.eks_external_dns_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_policy) | resource |
 | [aws_iam_policy.eks_kms_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_policy) | resource |
+| [aws_iam_policy.loki_storage_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_policy) | resource |
 | [aws_iam_policy.secrets_read_only](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_policy) | resource |
 | [aws_iam_policy_attachment.eks_kms_policy_attachment](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_policy_attachment) | resource |
 | [aws_iam_role.cert_manager](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
@@ -43,6 +41,7 @@ No requirements.
 | [aws_iam_role.eks_role_key](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
 | [aws_iam_role.eso](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
 | [aws_iam_role.external_dns](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
+| [aws_iam_role.loki_storage](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
 | [aws_iam_role_policy_attachment.cert_manager](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_iam_role_policy_attachment.efs_csi_driver](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_iam_role_policy_attachment.eks_cluster_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
@@ -52,8 +51,10 @@ No requirements.
 | [aws_iam_role_policy_attachment.eks_vpc_resource_controller_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_iam_role_policy_attachment.eso](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_iam_role_policy_attachment.external_dns](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
+| [aws_iam_role_policy_attachment.loki_storage](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_kms_alias.eks_etcd_alias](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_alias) | resource |
 | [aws_kms_key.eks_etcd_encryption](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key) | resource |
+| [aws_s3_bucket.loki_storage](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket) | resource |
 | [aws_security_group.eks_cluster_sg](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
 | [aws_security_group.eks_node_sg](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
 | [flux_bootstrap_git.this](https://registry.terraform.io/providers/hashicorp/flux/latest/docs/resources/bootstrap_git) | resource |
@@ -66,6 +67,8 @@ No requirements.
 | [kubernetes_namespace.external_dns](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace) | resource |
 | [kubernetes_namespace.external_secrets](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace) | resource |
 | [kubernetes_namespace.matrix](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace) | resource |
+| [kubernetes_namespace.monitoring](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace) | resource |
+| [kubernetes_service_account.loki_service_account](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_account) | resource |
 | [kubernetes_storage_class_v1.efs](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/storage_class_v1) | resource |
 | [tls_private_key.flux_key](https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key) | resource |
 | [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
@@ -86,6 +89,7 @@ No requirements.
 | <a name="input_create_edns"></a> [create\_edns](#input\_create\_edns) | Flag to determine whether to create the External DNS Operator. | `bool` | `true` | no |
 | <a name="input_create_efs"></a> [create\_efs](#input\_create\_efs) | Flag to determine whether to create an EFS CSI Driver. | `bool` | `true` | no |
 | <a name="input_create_eso"></a> [create\_eso](#input\_create\_eso) | Flag to determine whether to create the External Secrets Operator. | `bool` | `true` | no |
+| <a name="input_create_loki_storage"></a> [create\_loki\_storage](#input\_create\_loki\_storage) | Flag to determine whether to create Loki Storage components to store logs on S3 bucket. | `bool` | `true` | no |
 | <a name="input_desired_size"></a> [desired\_size](#input\_desired\_size) | The desired number of worker nodes in the private subnet of the EKS cluster. | `number` | `2` | no |
 | <a name="input_edns_namespace"></a> [edns\_namespace](#input\_edns\_namespace) | The Kubernetes namespace for the External DNS Operator. | `string` | `"external-dns"` | no |
 | <a name="input_edns_sa"></a> [edns\_sa](#input\_edns\_sa) | The name of the service account for the External DNS Operator. | `string` | `"external-dns-sa"` | no |
@@ -99,8 +103,11 @@ No requirements.
 | <a name="input_flux_dk_gitlab_project"></a> [flux\_dk\_gitlab\_project](#input\_flux\_dk\_gitlab\_project) | The GitLab project in which the deploy key for Flux must be created. | `string` | n/a | yes |
 | <a name="input_flux_git_repository_url"></a> [flux\_git\_repository\_url](#input\_flux\_git\_repository\_url) | The Git repository URL that Flux will watch for configuration updates. | `string` | n/a | yes |
 | <a name="input_instance_types"></a> [instance\_types](#input\_instance\_types) | A list of instance types to be used for the EKS Node Group. | `list(string)` | <pre>[<br/>  "t3a.large"<br/>]</pre> | no |
+| <a name="input_loki_bucket_name"></a> [loki\_bucket\_name](#input\_loki\_bucket\_name) | The name of the S3 bucket where to store Loki chunks. | `string` | `"loki-s3-storage"` | no |
+| <a name="input_loki_sa"></a> [loki\_sa](#input\_loki\_sa) | The name of the service account for Loki. | `string` | `"loki-sa"` | no |
 | <a name="input_max_size"></a> [max\_size](#input\_max\_size) | The maximum number of worker nodes allowed in the private subnet of the EKS cluster. | `number` | `4` | no |
 | <a name="input_min_size"></a> [min\_size](#input\_min\_size) | The minimum number of worker nodes required in the private subnet of the EKS cluster. | `number` | `2` | no |
+| <a name="input_monitoring_namespace"></a> [monitoring\_namespace](#input\_monitoring\_namespace) | The Kubernetes namespace for monitoring stack. | `string` | `"monitoring"` | no |
 | <a name="input_private_subnets_eks_id"></a> [private\_subnets\_eks\_id](#input\_private\_subnets\_eks\_id) | A list of private subnet IDs to be used for the EKS cluster deployment. | `list(string)` | n/a | yes |
 | <a name="input_vpc_cidr_block"></a> [vpc\_cidr\_block](#input\_vpc\_cidr\_block) | The CIDR block associated with the VPC (e.g., '10.0.0.0/16'). | `string` | n/a | yes |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | The ID of the VPC where the resources will be deployed. | `string` | n/a | yes |

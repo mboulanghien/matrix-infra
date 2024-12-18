@@ -162,3 +162,28 @@ variable "flux_dk_gitlab_project" {
   sensitive   = true
   type        = string
 }
+
+# --- Monitoring --- #
+variable "monitoring_namespace" {
+  description = "The Kubernetes namespace for monitoring stack."
+  type        = string
+  default     = "monitoring"
+}
+
+variable "create_loki_storage" {
+  description = "Flag to determine whether to create Loki Storage components to store logs on S3 bucket."
+  type        = bool
+  default     = true
+}
+
+variable "loki_bucket_name" {
+  description = "The name of the S3 bucket where to store Loki chunks."
+  type        = string
+  default     = "loki-s3-storage"
+}
+
+variable "loki_sa" {
+  description = "The name of the service account for Loki."
+  type        = string
+  default     = "loki-sa"
+}
